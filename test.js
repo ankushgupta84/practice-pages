@@ -3,6 +3,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const { BANDS, key } = require('./generator');
 const { joins, difference } = require('./design');
+const { clear, alike } = require('./clarify');
 const ATTRS = ['shape', 'fill', 'size', 'rot', 'inner', 'count'];
 const uniq = list => [...new Map(list.map(v => [key(v), v])).values()];
 
@@ -63,6 +64,13 @@ for (const v of require('./versions')) {
       const id = p.type + key(p.stem); assert(!seen.has(id), 'repeated puzzle'); seen.add(id);
       assert.equal(uniq(p.options).length, 5, `${p.type}: duplicate options`);
       total++;
+      if (!v.asFirstMade) { // no two answers, and no two shapes or colors in a puzzle, may look alike
+        p.options.forEach((o, i) => p.options.slice(i + 1).forEach(q => assert(clear(p, o, q), `${v.file} ${band} ${p.type}: answers look alike`)));
+        if (!p.stem.design && p.type !== 'combine') for (const attr of ['shape', 'fill']) {
+          const used = [...new Set([...p.stem.cells.filter(Boolean), ...p.options.flat()].map(c => c[attr]))];
+          used.forEach((a, i) => used.slice(i + 1).forEach(b => assert(!alike(attr, a, b), `${v.file} ${band} ${p.type}: ${a} and ${b}`)));
+        }
+      }
       if (p.stem.design) { // the only piece whose edges join up with the picture
         const fit = p.options.map(o => joins(p.stem.design, p.stem.hole, o));
         assert(fit[p.correct] >= 0.9 && fit.every((f, i) => i === p.correct || f < 0.8), 'design piece is ambiguous');

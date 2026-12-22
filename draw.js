@@ -11,7 +11,9 @@ const PATHS = {
 };
 const FILL = { white: '#fff', blue: 'var(--a)', yellow: 'var(--b)', half: 'url(#half)', duo: 'url(#duo)' };
 const SPOTS = { 1: [[0, 0]], 2: [[-23, 0], [23, 0]], 3: [[0, -22], [-23, 22], [23, 22]], 4: [[-23, -23], [23, -23], [-23, 23], [23, 23]], 5: [[-28, -28], [28, -28], [0, 0], [-28, 28], [28, 28]] };
-const INNER = { none: '', ring: '<circle r="11" fill="#fff"/>', box: '<path d="M-10-10H10V10H-10Z" fill="#fff"/>', cross: '<path d="M-10-10L10 10M10-10L-10 10" stroke-width="6"/>' };
+// Marks differ in shape and color: a white circle, a dark square, a cross.
+const INNER = { none: '', ring: '<circle r="12" fill="#fff"/>', box: '<path d="M-10-10H10V10H-10Z" fill="var(--ink)"/>', cross: '<path d="M-10-10L10 10M10-10L-10 10" stroke-width="6"/>' };
+const SIZES = [0, .48, .73, 1]; // small, medium, large
 const LINES = ['M-36-36H36', 'M36-36V36', 'M-36 36H36', 'M-36-36V36', 'M0 0L-36-36', 'M0 0L36-36', 'M0 0L36 36', 'M0 0L-36 36', 'M0 0V-36', 'M0 0H36', 'M0 0V36', 'M0 0H-36', 'M-13 0A13 13 0 1 1 13 0A13 13 0 1 1-13 0Z'];
 const svg = body => `<svg class="pic" viewBox="-50 -50 100 100" aria-hidden="true"><g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">${body}</g></svg>`;
 
@@ -28,9 +30,12 @@ function pic(c, p) {
   if (Array.isArray(c) && typeof c[0] === 'number') return svg(`<g stroke-width="6">${c.map(i => `<path d="${LINES[i]}"/>`).join('')}</g>`);
   if (Array.isArray(c)) return `<div class="piece">${c.map(x => pic(x)).join('')}</div>`;
   const { shape, fill, size = 3, rot = 0, inner = 'none', count = 1 } = c;
-  const scale = count > 1 ? (count === 5 ? .4 : .48) : [.45, .72, 1][size - 1];
-  return svg(SPOTS[count].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(${scale})" stroke-width="${3 / scale}"><g transform="rotate(${rot})"><path d="${PATHS[shape]}" fill="${FILL[fill]}"/></g><g stroke-width="3">${INNER[inner]}</g></g>`).join(''));
+  const scale = count > 1 ? (count === 5 ? .4 : .48) : SIZES[size];
+  return svg(SPOTS[count].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(${scale})" stroke-width="${3 / scale}"><g transform="rotate(${rot})"><path d="${PATHS[shape]}" fill="${FILL[fill]}"/></g><g stroke-width="3" transform="scale(${1 / scale * [0, .8, 1, 1.1][size]})">${INNER[inner]}</g></g>`).join(''));
 }
+
+// Width of the missing picture on screen. Answers are drawn at exactly this size, so sizes can be compared.
+const GAP = p => (p.stem.design ? 140 : p.type === 'pattern' ? 120 : p.stem.h === 2 ? 126 : 102);
 
 function stem(p) {
   if (p.stem.design) {
@@ -38,7 +43,7 @@ function stem(p) {
     return `<svg class="big-art" viewBox="${a.box}" role="img" aria-label="Picture with a missing piece">${a.shapes}<rect x="${x}" y="${y}" width="100" height="70" fill="#fff" stroke="#222" stroke-width="2" stroke-dasharray="3 3"/><text x="${x + 50}" y="${y + 45}" text-anchor="middle" font-size="28" font-weight="700" fill="#222">?</text></svg>`;
   }
   const { w, h, cells } = p.stem, wall = p.type === 'pattern';
-  const px = wall ? 60 : h === 2 ? 150 : 106;
+  const px = wall ? 60 : h === 2 ? 130 : 106;
   let asked = false;
   const html = cells.map(c => {
     if (c) return `<div class="cell">${pic(c)}</div>`;

@@ -71,4 +71,20 @@ function makeDesign(r) {
   }
   return wrong.length < 4 ? null : { stem: { design: layers, hole }, answer, distractors: wrong };
 }
-module.exports = { makeDesign, joins, difference };
+
+// Smallest difference between two pieces when one may slide over the other: the same stripes moved along a little look alike.
+const DX = 10, COLS = PW / DX, ROWS = PH / DX;
+const grid = (layers, p) => Array.from({ length: COLS * ROWS * 4 }, (_, i) => pieceAt(layers, p, (i % (COLS * 2) + .5) * DX / 2, (Math.floor(i / (COLS * 2)) + .5) * DX / 2));
+function slidDifference(layers, p, q) {
+  const a = grid(layers, p), b = grid(layers, q), w = COLS * 2, h = ROWS * 2;
+  // With three colors a big slide puts another color in the middle, which is easy to see; with two it is not.
+  const far = new Set([...a, ...b]).size > 2 ? 6 : w / 2;
+  let least = 1;
+  for (let sx = -far; sx <= far; sx++) for (let sy = -4; sy <= 4; sy += 2) {
+    let bad = 0, n = 0;
+    for (let y = Math.max(0, sy); y < Math.min(h, h + sy); y++) for (let x = Math.max(0, sx); x < Math.min(w, w + sx); x++) { n++; if (a[y * w + x] !== b[(y - sy) * w + x - sx]) bad++; }
+    least = Math.min(least, bad / n);
+  }
+  return least;
+}
+module.exports = { makeDesign, joins, difference, slidDifference };

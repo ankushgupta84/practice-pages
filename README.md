@@ -11,7 +11,7 @@ Offline practice pages. The shape pages prepare for the Naglieri screener; the r
 - `site/progress.js`: decides which page comes next.
 - `site/sw.js`: keeps a copy on the device, so it works offline after the first online visit. A new version arrives in the background and shows from the next page opened.
 - **On an iPad:** Share, then Add to Home Screen. The icon opens full screen and keeps its own progress, separate from the browser tab.
-- **Add a page:** put `math-6.html` (or `practice-8.html`, `reading-6.html`) beside the others and rebuild. Saved progress stays. Don't change the questions of a published page: saved answers are matched by position.
+- **Add a page:** put `math-6.html` (or `practice-8.html`, `reading-6.html`) beside the others and rebuild. Saved progress stays. On a published page, keep the order of the questions and the place of each right answer: saved answers are matched by position.
 - Shapes start at page 2. Page 1, a timed test without explanations, comes last.
 
 ## Shape pages
@@ -42,6 +42,8 @@ Seven pages modelled on the Naglieri nonverbal screeners. All puzzles are origin
 ## Develop the shape pages
 - `node build.js` writes missing pages and keeps existing ones; `--force` rebuilds all.
 - `node test.js` re-solves every puzzle and fails on a repeat or an ambiguous answer.
+- `clarify.js` replaces answers that look too much alike: nearly equal sizes, look-alike shapes or colors, slightly moved stripes. Pages marked `asFirstMade` in `versions.js` (1 and 2) keep their first answers. Answers are drawn at the same size as the missing picture.
+- Turns in the explanations go the way the puzzle goes, with a curved arrow; a half turn goes clockwise.
 - Puzzles: `generator.js`, `design.js`. Themes and seeds: `versions.js`. Drawing: `draw.js`. Screens: `template.html`, `teach.html`.
 
 ## Caveats

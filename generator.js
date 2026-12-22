@@ -1,6 +1,7 @@
 // Builds original nonverbal puzzles. Deterministic: same seed, same puzzles.
 'use strict';
 const { makeDesign } = require('./design');
+const { clarify } = require('./clarify');
 
 const FILLS = ['white', 'blue', 'yellow', 'half', 'duo'];
 const SEGMENTS = 13; // 4 sides, 4 half-diagonals, 4 half-midlines, centre ring
@@ -173,11 +174,12 @@ function make(r, type, d, pool, seen) {
   throw new Error(`Could not build a new ${type} puzzle at level ${d}`);
 }
 
-function place(p, slot) {
+function place(p, slot, clearly) {
   const { answer, distractors, ...rest } = p;
   const options = [...distractors];
   options.splice(slot, 0, answer);
-  return { ...rest, options, correct: slot };
+  const p1 = { ...rest, options, correct: slot };
+  return !clearly ? p1 : clarify(p1, rng([...key(p1)].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7))); // its own random numbers, so the puzzles that follow stay the same
 }
 
 // Easy to hard, as in the real test: big pictures first, then small grids, then 3x3 grids and combining.
@@ -187,16 +189,16 @@ const PHASES = [
   [1, ['matrix', 'combine', 'series', 'combine', 'analogy']],
 ];
 
-function buildSet(r, spec, pool, seen) {
+function buildSet(r, spec, pool, seen, clearly) {
   const slots = [], puzzles = [], [lo, hi] = spec.levels;
   while (slots.length < spec.count) slots.push(...r.shuffle([0, 1, 2, 3, 4]));
   for (let i = 0; i < spec.count; i++) {
     const t = i / spec.count, order = PHASES.find(p => t < p[0])[1];
     let type = order[i % order.length];
     if (i && type === puzzles[i - 1].type) type = order[(i + 1) % order.length];
-    puzzles.push(place(make(r, type, lo + Math.floor(t * (hi - lo + 1)), pool, seen), slots[i]));
+    puzzles.push(place(make(r, type, lo + Math.floor(t * (hi - lo + 1)), pool, seen), slots[i], clearly));
   }
-  const samples = ['pattern', 'analogy', 'matrix'].map((t, i) => place(make(r, t, 1, pool, seen), [2, 0, 3][i]));
+  const samples = ['pattern', 'analogy', 'matrix'].map((t, i) => place(make(r, t, 1, pool, seen), [2, 0, 3][i], clearly));
   return { minutes: spec.minutes, look: spec.look, samples, puzzles };
 }
 
@@ -207,9 +209,10 @@ const BANDS = {
 };
 
 // `seen` carries puzzle ids between versions so nothing repeats.
-function buildVersion(seed, pool, seen) {
+// `clearly` replaces answers that look too much alike (see clarify.js).
+function buildVersion(seed, pool, seen, clearly = true) {
   const r = rng(seed);
-  return Object.fromEntries(Object.entries(BANDS).map(([band, spec]) => [band, buildSet(r, spec, pool, seen)]));
+  return Object.fromEntries(Object.entries(BANDS).map(([band, spec]) => [band, buildSet(r, spec, pool, seen, clearly)]));
 }
 
 module.exports = { buildVersion, BANDS, key };

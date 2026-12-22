@@ -2,7 +2,7 @@
 'use strict';
 module.exports = [
   {
-    file: 'practice-1.html', id: 'practice-1', seed: 20270114,
+    file: 'practice-1.html', id: 'practice-1', seed: 20270114, asFirstMade: true, // already done by the child, so its answers stay as they were
     pool: { plain: ['circle', 'square', 'triangle', 'star', 'hexagon'], directional: ['arrow', 'flag', 'heart', 'semi'] },
     theme: {
       breaks: true, title: 'Space Puzzle Mission', intro: 'Fly from planet to planet by solving picture puzzles.', ride: '🚀',
@@ -18,7 +18,7 @@ module.exports = [
     },
   },
   {
-    file: 'practice-2.html', template: 'teach.html', id: 'practice-2', seed: 20270121,
+    file: 'practice-2.html', template: 'teach.html', id: 'practice-2', seed: 20270121, asFirstMade: true,
     pool: { plain: ['circle', 'diamond', 'pentagon', 'plus', 'trapezoid'], directional: ['arrow', 'ell', 'drop', 'semi'] },
     theme: {
       breaks: false, title: 'Ocean Puzzle Quest', intro: 'Sail from place to place by solving picture puzzles.', ride: '⛵',

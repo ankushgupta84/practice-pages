@@ -8,7 +8,7 @@ const geometry = read('design.js').match(/\/\*SHARED\*\/\n([\s\S]*?)\/\*END\*\//
 const cheer = read('shared/cheer.js');
 const force = process.argv.includes('--force'), seen = new Set();
 for (const v of require('./versions')) {
-  const data = { id: v.id, theme: v.theme, bands: buildVersion(v.seed, v.pool, seen) };
+  const data = { id: v.id, theme: v.theme, bands: buildVersion(v.seed, v.pool, seen, !v.asFirstMade) };
   const out = path.join(__dirname, v.file);
   if (fs.existsSync(out) && !force) { console.log(`kept ${v.file} (already exists)`); continue; }
   const json = JSON.stringify(data).replace(/</g, '\\u003c');

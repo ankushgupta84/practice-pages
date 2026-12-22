@@ -28,12 +28,12 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .cell.ask{border:3px dashed var(--accent);font-size:40px;font-weight:700;color:var(--accent)}.cell.ask.filled{border-style:solid;border-color:var(--yes)}
 .cell.lit{box-shadow:0 0 0 4px var(--accent);background:color-mix(in srgb,var(--b) 30%,#fff)}.cell.bad{border-color:var(--no);box-shadow:0 0 0 4px var(--no)}
 .stem.wall{gap:0;background:#fff;border:3px solid #0000001c;border-radius:20px;overflow:hidden}.wall .cell{border:0;border-radius:12px;background:none}.wall .cell.ask{outline:3px dashed var(--accent);outline-offset:-4px}.wall .cell.ask.filled{outline:0}
-.big-art{width:465px;border-radius:20px;box-shadow:0 0 0 3px #0000001c;background:#fff;display:block}.big-art :is(rect,ellipse,polygon){stroke:var(--ink)}.big-art text{fill:var(--accent)}
+.big-art{width:420px;border-radius:20px;box-shadow:0 0 0 3px #0000001c;background:#fff;display:block}.big-art :is(rect,ellipse,polygon){stroke:var(--ink)}.big-art text{fill:var(--accent)}
 .piece{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%}.piece>*{min-width:0}svg.pic{width:100%;height:100%;display:block}
 .piece .off{box-shadow:inset 0 0 0 4px var(--no);border-radius:12px}
-.options{display:flex;gap:16px}.options button{position:relative;width:120px;height:120px;padding:8px;background:#fff;border:3px solid #0000001c;border-radius:20px;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.5,.5,1),border-color .3s,opacity .4s,box-shadow .3s}
+.options{display:flex;gap:16px}.options button{position:relative;box-sizing:content-box;width:var(--gap);padding:8px;background:#fff;border:3px solid #0000001c;border-radius:20px;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.5,.5,1),border-color .3s,opacity .4s,box-shadow .3s}
 .options button:nth-child(1){border-color:var(--c0);box-shadow:0 5px 0 -1px var(--c0)}.options button:nth-child(2){border-color:var(--c1);box-shadow:0 5px 0 -1px var(--c1)}.options button:nth-child(3){border-color:var(--c2);box-shadow:0 5px 0 -1px var(--c2)}.options button:nth-child(4){border-color:var(--c3);box-shadow:0 5px 0 -1px var(--c3)}.options button:nth-child(5){border-color:var(--c4);box-shadow:0 5px 0 -1px var(--c4)}
-.options button>*{outline:0!important}.options button>svg:not(.pic){border-radius:8px;box-shadow:0 0 0 2px #0002}
+.options button>*{outline:0!important}.options button>:not(.mark){width:var(--gap)}.options button>:is(.pic,.piece){height:var(--gap)}.options button>svg:not(.pic){border-radius:8px;box-shadow:0 0 0 2px #0002}
 .options button:not(:disabled):hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 12px 22px -14px #0007}
 .options button:disabled{cursor:default}.options .dim{opacity:.4}.options button.yes{border-color:var(--yes);box-shadow:0 0 0 4px var(--yes)}.options button.no{border-color:var(--no);box-shadow:0 0 0 4px var(--no)}
 .mark{position:absolute;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;display:grid;place-items:center;font-size:20px}.yes>.mark{background:#26744f}.no>.mark{background:#b54835}
@@ -94,7 +94,7 @@ function current() {
 const arrowIcon = flip => `<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M5 14H34V5L59 22L34 39V30H5Z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round" ${flip ? 'transform="matrix(-1 0 0 1 64 0)"' : ''}/></svg>`;
 
 function optionsHtml(p, chosen) {
-  return `<div class="options">${p.options.map((o, i) => {
+  return `<div class="options" style="--gap:${GAP(p)}px">${p.options.map((o, i) => {
     const mark = chosen === null ? '' : i === p.correct ? 'yes' : i === chosen ? 'no' : 'dim';
     const badge = mark === 'yes' ? '<span class="mark">✓</span>' : mark === 'no' ? '<span class="mark">✗</span>' : '';
     return `<button class="${mark}" data-do="choose" data-v="${i}" aria-label="Choice ${i + 1}" ${chosen === null ? '' : 'disabled'}>${pic(o, p)}${badge}</button>`;
@@ -148,7 +148,8 @@ const ATTRS = ['shape', 'count', 'size', 'rot', 'fill', 'inner'];
 const WORD = { shape: 'shape', count: 'number', size: 'size', rot: 'direction', fill: 'color', inner: 'mark inside' };
 const SHAPE = { circle: 'a circle', square: 'a square', diamond: 'a diamond', triangle: 'a triangle', hexagon: 'a hexagon', pentagon: 'a pentagon', star: 'a star', plus: 'a plus', trapezoid: 'a trapezoid', arrow: 'an arrow', flag: 'a flag', heart: 'a heart', semi: 'a half circle', ell: 'a corner', drop: 'a drop' };
 const list = w => (w.length < 2 ? w.join('') : `${w.slice(0, -1).join(', ')} and ${w.at(-1)}`);
-const turn = (a, b) => ((b - a + 540) % 360) - 180;
+const turn = (a, b) => ((b - a + 540) % 360) - 180 || 0, turnBy = (a, b) => (turn(a, b) === -180 ? 180 : turn(a, b)); // the short way; a half turn goes clockwise
+const WAY = { 0: 'up', 90: 'right', 180: 'down', 270: 'left' };
 const say = text => { document.querySelector('.say').textContent = text; };
 
 function changeText(a, from, to) {
@@ -157,8 +158,8 @@ function changeText(a, from, to) {
   if (a === 'size') return to.size > from.size ? 'It gets bigger.' : 'It gets smaller.';
   if (a === 'fill') return 'The color changes.';
   if (a === 'inner') return from.inner === 'none' ? 'A mark appears inside.' : to.inner === 'none' ? 'The mark inside goes away.' : 'The mark inside changes.';
-  const d = turn(from.rot, to.rot);
-  return Math.abs(d) === 180 ? 'It turns halfway around.' : `It makes a quarter turn ${d > 0 ? 'right' : 'left'}.`;
+  const d = turnBy(from.rot, to.rot), it = to.count > 1 ? 'Each one makes' : 'It makes';
+  return d === 180 ? `${it} a half turn.` : d > 0 ? `${it} a quarter turn to the right, like a clock.` : `${it} a quarter turn to the left, the other way from a clock.`;
 }
 
 // The empty spot, and how to put a piece in it.
@@ -226,9 +227,21 @@ function tools(run) {
   async function morph(el, from, to, a) {
     const old = el.querySelector('.layer');
     if (a === 'rot') {
-      await Promise.all([...old.querySelectorAll('g[transform^="rotate("]')].map(g => tween(g, [{ transform: `rotate(${from.rot}deg)` }, { transform: `rotate(${from.rot + turn(from.rot, to.rot)}deg)` }], 750)));
+      // The shape really turns, and a curved arrow is drawn around it in the same direction at the same speed.
+      const by = turnBy(from.rot, to.rot), end = (by - 90) * Math.PI / 180, R = 47, dir = by > 0 ? 1 : 0;
+      const guide = document.createElement('div');
+      guide.className = 'layer turning';
+      guide.innerHTML = `<svg viewBox="-50 -50 100 100" style="width:100%;height:100%;overflow:visible" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1 2" d="M0 ${-R}A${R} ${R} 0 0 ${dir} ${(R * Math.cos(end)).toFixed(2)} ${(R * Math.sin(end)).toFixed(2)}"/><g class="head"><path d="M${dir ? -7 : 7} ${-R - 8}L${dir ? 3 : -3} ${-R}L${dir ? -7 : 7} ${-R + 8}"/></g></svg>`;
+      el.append(guide);
+      await wait(500);
+      await Promise.all([
+        ...[...old.querySelectorAll('g[transform^="rotate("]')].map(g => tween(g, [{ transform: `rotate(${from.rot}deg)` }, { transform: `rotate(${from.rot + by}deg)` }], 1500)),
+        tween(guide.querySelector('path'), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 1500),
+        tween(guide.querySelector('.head'), [{ transform: 'rotate(0deg)' }, { transform: `rotate(${by}deg)` }], 1500),
+      ]);
+      await wait(500);
     } else if (a === 'size') {
-      const k = [0, .45, .72, 1], g = old.querySelector('g[transform^="translate("]');
+      const k = SIZES, g = old.querySelector('g[transform^="translate("]');
       await tween(g, [{ transform: `scale(${k[from.size]})` }, { transform: `scale(${k[to.size]})` }], 700);
     } else {
       const next = document.createElement('div');
@@ -320,15 +333,18 @@ const EXPLAIN = {
     await showWrongCell(p, wrong, t, gap);
     const row = y => [0, 1, 2].map(x => y * 3 + x), col = x => [0, 1, 2].map(y => y * 3 + x);
     const only = (c, a) => pic({ shape: a === 'rot' ? 'arrow' : 'circle', fill: 'white', size: 3, rot: 0, inner: 'none', count: 1, [a]: c[a] });
+    const across = a => [0, 1, 2].some(y => new Set(row(y).map(i => cells[i][a])).size > 1) && [0, 1, 2].some(x => new Set(col(x).map(i => cells[i][a])).size > 1);
     for (const a of varying(p)) { // one clue at a time: every box shows just this property
       const same = g => new Set(g.map(i => cells[i][a])).size === 1;
       const byRow = [0, 1, 2].every(y => same(row(y))), byCol = [0, 1, 2].every(x => same(col(x)));
       say(`Look only at the ${WORD[a]}. ${byRow ? 'It stays the same across each row.' : byCol ? 'It stays the same down each column.' : 'Each row has all three kinds.'}`);
       gap.clear();
       await Promise.all(els.slice(0, 8).map((e, i) => t.swap(e, only(cells[i], a), 500)));
+      if (a === 'rot') { await t.wait(1300); say('The arrows show which way each picture points.'); await t.wait(1300); }
       for (const k of [0, 1, 2]) {
         const group = byCol && !byRow ? col(k) : row(k), boxes = group.map(i => els[i]);
         lit(boxes, true);
+        if (k === 2 && a === 'rot') { const way = i => WAY[cells[i].rot]; say(across(a) ? `This row has ${way(6)} and ${way(7)}. It still needs ${way(8)}.` : `These all point ${way(8)}.`); await t.wait(1300); }
         if (k === 2) { await t.wait(450); gap.fill(only(cells[8], a), 'lit'); await t.pop(gap.el.firstElementChild, 550); await t.wait(500); } else await t.wait(480);
         lit(boxes, false);
       }
