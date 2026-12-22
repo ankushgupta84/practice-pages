@@ -215,4 +215,21 @@ function buildVersion(seed, pool, seen, clearly = true) {
   return Object.fromEntries(Object.entries(BANDS).map(([band, spec]) => [band, buildSet(r, spec, pool, seen, clearly)]));
 }
 
-module.exports = { buildVersion, BANDS, key };
+// More puzzles of every type at every level, for a page to choose from.
+const EXTRA = 8;
+// Marks inside shapes of changing size are too small to see well.
+const tooFine = p => !p.stem.design && ['matrix', 'analogy', 'series'].includes(p.type) && ['size', 'inner'].every(a => new Set(p.stem.cells.filter(Boolean).map(c => c[a])).size > 1);
+function buildExtra(seed, pool, seen) {
+  const r = rng(seed), out = [];
+  for (const type of Object.keys(MAKERS)) for (const d of [1, 2, 3]) {
+    const slots = [...r.shuffle([0, 1, 2, 3, 4]), ...r.shuffle([0, 1, 2, 3, 4])];
+    for (let k = 0; k < EXTRA; k++) {
+      let p = make(r, type, d, pool, seen);
+      while (tooFine(p)) p = make(r, type, d, pool, seen);
+      out.push(place(p, slots[k], true));
+    }
+  }
+  return out;
+}
+
+module.exports = { buildVersion, buildExtra, BANDS, key };

@@ -1,6 +1,6 @@
 // Third-grade math questions. Each maker returns { q, fig, right, wrong: [[value, why it is wrong], ...], steps: [[text, picture], ...], why }.
 'use strict';
-const A = require('./art');
+const A = require('./art'), { EASY, HARD } = require('./math-levels');
 const NAMES = ['Wally', 'Pickles', 'Zippy', 'Boomer', 'Lulu', 'Bongo', 'Fizzy', 'Noodle', 'Dizzy', 'Waffles', 'Bubbles', 'Snorkel']; // silly on purpose; several come from the reading stories
 const x = '×', d = '÷', m = '−';
 
@@ -71,22 +71,41 @@ function random(seed) {
     pair: v => { const o = shuffle(v.map((_, i) => i)); return v[o[0]] > v[o[1]] ? [o[0], o[1]] : [o[1], o[0]]; } };
 }
 
-// Page p (0 to 4): 24 questions, 4 of each skill, in mixed order; `seen` keeps any question from appearing twice.
+// How hard each maker above is, from 1 to 3, in the same order.
+const RATED = { num: [1, 2, 2, 1, 2, 1], calc: [2, 2, 2, 2, 1, 3], story: [3, 2, 2, 2, 2, 3], pattern: [1, 2, 2, 2, 3, 2], measure: [2, 2, 1, 3, 2, 1], data: [2, 2, 2, 1, 3, 1] };
+
+// One question from a maker; `seen` keeps any question from appearing twice.
+function ask(maker, skill, level, r, p, seen) {
+  for (let tries = 0; tries < 500; tries++) {
+    const q = maker(r, p), bad = new Set([String(q.right)]);
+    const wrong = [...q.wrong, ...(q.extra || [])].filter(([v]) => !bad.has(String(v)) && bad.add(String(v)) && !/^-|^0$/.test(v)).slice(0, 3);
+    const key = q.q + q.right + (q.fig || '');
+    if (wrong.length < 3 || seen.has(key)) continue;
+    seen.add(key);
+    const options = r.shuffle([[q.right, null], ...wrong]).map(([v, note]) => [String(v), note]);
+    return { skill, level, q: q.q, fig: q.fig || null, options, correct: options.findIndex(o => o[1] === null), steps: q.steps, why: q.why };
+  }
+  return null; // this maker has no new questions left
+}
+const need = (q, what) => { if (!q) throw Error(`no new question: ${what}`); return q; };
+// Page p (0 to 4): 24 questions, 4 of each skill, in mixed order. Saved answers are matched by position, so these stay as they are.
 function mathPage(p, seen) {
   const r = random(20270121 + p * 101), out = [];
-  for (let k = 0; k < 4; k++) for (const skill of Object.keys(MAKERS)) {
-    let q, key, tries = 0;
-    do {
-      if (++tries > 500) throw Error(`no new ${skill} question on page ${p + 1}`);
-      q = MAKERS[skill][(p * 4 + k) % 6](r, p);
-      const bad = new Set([String(q.right)]);
-      q.wrong = [...q.wrong, ...(q.extra || [])].filter(([v]) => !bad.has(String(v)) && bad.add(String(v)) && !/^-|^0$/.test(v)).slice(0, 3);
-      key = q.q + q.right + (q.fig || '');
-    } while (q.wrong.length < 3 || seen.has(key));
-    seen.add(key);
-    const options = r.shuffle([[q.right, null], ...q.wrong]).map(([v, note]) => [String(v), note]);
-    out.push({ skill, q: q.q, fig: q.fig || null, options, correct: options.findIndex(o => o[1] === null), steps: q.steps, why: q.why });
+  for (let k = 0; k < 4; k++) for (const skill of Object.keys(MAKERS)) { const i = (p * 4 + k) % 6; out.push(need(ask(MAKERS[skill][i], skill, RATED[skill][i], r, p, seen), `${skill} on page ${p + 1}`)); }
+  return out;
+}
+// More questions for page p at every level, for the page to choose from.
+const EXTRA = { 1: 5, 2: 3, 3: 5 };
+function mathExtras(p, seen) {
+  const r = random(20270821 + p * 101), out = [];
+  for (const skill of Object.keys(MAKERS)) for (const level of [1, 2, 3]) {
+    const makers = [...({ 1: EASY, 3: HARD }[level]?.[skill] || []), ...MAKERS[skill].filter((_, i) => RATED[skill][i] === level)];
+    for (let k = 0; k < EXTRA[level]; k++) {
+      let q = null;
+      for (let i = 0; i < makers.length && !q; i++) q = ask(makers[(p * EXTRA[level] + k + i) % makers.length], skill, level, r, p, seen);
+      out.push(need(q, `${skill} at level ${level} for page ${p + 1}`));
+    }
   }
   return out;
 }
-module.exports = { mathPage, random };
+module.exports = { mathPage, mathExtras, random };

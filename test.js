@@ -60,15 +60,20 @@ for (const v of require('./versions')) {
     const set = data.bands[band];
     assert.equal(set.puzzles.length, spec.count); assert.equal(set.samples.length, 3);
     set.puzzles.forEach((p, i) => assert(!i || p.type !== set.puzzles[i - 1].type, 'same type twice in a row'));
-    for (const p of [...set.samples, ...set.puzzles]) {
+    check([...set.samples, ...set.puzzles], `${v.file} ${band}`, !v.asFirstMade);
+  }
+  if (data.extra) check(data.extra, `${v.file} extra`, true);
+}
+function check(puzzles, where, clearly) {
+    for (const p of puzzles) {
       const id = p.type + key(p.stem); assert(!seen.has(id), 'repeated puzzle'); seen.add(id);
       assert.equal(uniq(p.options).length, 5, `${p.type}: duplicate options`);
       total++;
-      if (!v.asFirstMade) { // no two answers, and no two shapes or colors in a puzzle, may look alike
-        p.options.forEach((o, i) => p.options.slice(i + 1).forEach(q => assert(clear(p, o, q), `${v.file} ${band} ${p.type}: answers look alike`)));
+      if (clearly) { // no two answers, and no two shapes or colors in a puzzle, may look alike
+        p.options.forEach((o, i) => p.options.slice(i + 1).forEach(q => assert(clear(p, o, q), `${where} ${p.type}: answers look alike`)));
         if (!p.stem.design && p.type !== 'combine') for (const attr of ['shape', 'fill']) {
           const used = [...new Set([...p.stem.cells.filter(Boolean), ...p.options.flat()].map(c => c[attr]))];
-          used.forEach((a, i) => used.slice(i + 1).forEach(b => assert(!alike(attr, a, b), `${v.file} ${band} ${p.type}: ${a} and ${b}`)));
+          used.forEach((a, i) => used.slice(i + 1).forEach(b => assert(!alike(attr, a, b), `${where} ${p.type}: ${a} and ${b}`)));
         }
       }
       if (p.stem.design) { // the only piece whose edges join up with the picture
@@ -79,8 +84,7 @@ for (const v of require('./versions')) {
       }
       const want = SOLVE[['analogy', 'series'].includes(p.type) ? 'rows' : p.type](p.stem);
       const same = o => { try { assert.deepStrictEqual(o, want); return true; } catch { return false; } };
-      assert.deepStrictEqual(p.options.flatMap((o, i) => (same(o) ? [i] : [])), [p.correct], `${v.file} ${band} ${p.type}`);
+      assert.deepStrictEqual(p.options.flatMap((o, i) => (same(o) ? [i] : [])), [p.correct], `${where} ${p.type}`);
     }
-  }
 }
 console.log(`PASS: ${total} puzzles, each with exactly one correct answer and no repeats`);

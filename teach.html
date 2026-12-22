@@ -65,18 +65,34 @@ const BAND = g => (g <= 2 ? '1-2' : g <= 5 ? '3-5' : '6-7');
 const LABEL = { pattern: 'Finish the picture', analogy: 'Make the same change', series: 'What comes next', matrix: 'Fill the grid', combine: 'Put together' };
 
 /*DRAW*/
+/*ADAPT*/
 /* ---------- geometry of the large pictures (from design.js) ---------- */
 const W = 300, H = 200, PW = 100, PH = 70;
 /*GEOMETRY*/
 /* ---------- state ---------- */
-// answers: first try for each puzzle. done: explanations fully watched. again: the round on missed puzzles.
-const fresh = grade => ({ phase: 'start', grade, i: 0, answers: [], done: [], times: [], elapsed: 0, again: null, extra: 0, fixed: [], look: null });
+// path: the puzzles given to him, as places in the bank. answers: first try for each puzzle. done: explanations fully watched. again: the round on missed puzzles.
+const fresh = grade => ({ phase: 'start', grade, i: 0, path: [], answers: [], done: [], times: [], elapsed: 0, again: null, extra: 0, fixed: [], look: null });
 const stored = localStorage.getItem(SAVE);
 let resume = stored ? JSON.parse(stored) : null;
+if (resume) withPath(resume, DATA.bands[BAND(resume.grade)].puzzles.length);
 const knownGrade = Object.keys(localStorage).filter(k => k.startsWith('hicap-')).map(k => JSON.parse(localStorage.getItem(k)).grade).find(Boolean) || null;
 let s = fresh(knownGrade);
 const save = () => localStorage.setItem(SAVE, JSON.stringify(s));
-const puzzles = () => DATA.bands[BAND(s.grade)].puzzles;
+const built = () => DATA.bands[BAND(s.grade)].puzzles, N = () => built().length; // the page shows N puzzles out of a larger bank
+const bank = () => [...built(), ...DATA.extra];
+const puzzles = () => { const all = bank(); return s.path.map(id => all[id]); }; // those he has been given so far, in order
+let profile = loadProfile('practice');
+function noteAnswer(i, right) { learn(profile, puzzles()[i].type, right); saveProfile('practice', profile); } // first tries only
+function useProfile() { // on the first page since the pages began to adapt, learn from the answers already on it
+  if (profile) return;
+  profile = newProfile(Object.keys(LABEL), s.grade <= 2 ? 1 : 2);
+  s.answers.forEach((_, i) => noteAnswer(i, isRight(i)));
+}
+function deal() {
+  if (s.path.length > s.i) return;
+  const old = built().length, items = bank().map((p, i) => ({ skill: p.type, level: p.d, retired: DATA.retired && i < old }));
+  s.path.push(pickNext(profile, items, s.path, old));
+}
 const isRight = i => s.answers[i] === puzzles()[i].correct;
 const count = ok => s.answers.filter((_, i) => isRight(i) === ok).length;
 const toFix = () => puzzles().flatMap((_, i) => (isRight(i) || s.fixed.includes(i) ? [] : [i]));
@@ -102,11 +118,11 @@ function optionsHtml(p, chosen) {
 }
 
 function puzzleScreen() {
-  const { id, chosen, done } = current(), p = puzzles()[id], n = puzzles().length;
+  const { id, chosen, done } = current(), p = puzzles()[id], n = N();
   const title = s.phase === 'again' ? `Try again ${s.again.at + 1} of ${s.again.ids.length}` : `Puzzle ${id + 1} of ${n}`;
   const mark = i => (s.answers[i] == null ? '' : isRight(i) ? 'yes' : 'no');
   return `<div class="top"><span class="pill">${title}</span><span class="pill" aria-label="${count(true)} right, ${count(false)} wrong"><b>✓ ${count(true)}</b><i>✗ ${count(false)}</i></span><span class="pill" id="clock"></span></div>
-    <div class="steps">${puzzles().map((_, i) => `<span class="${mark(i)} ${i === id ? 'here' : ''}"></span>`).join('')}</div>
+    <div class="steps">${Array.from({ length: n }, (_, i) => `<span class="${mark(i)} ${i === id ? 'here' : ''}"></span>`).join('')}</div>
     <div class="card">${stem(p)}${optionsHtml(p, chosen)}</div>
     <div class="foot"><button class="arrow" data-do="back" aria-label="Back" ${(s.phase === 'play' && s.i) || s.phase === 'look' ? '' : 'disabled'}>${arrowIcon(true)}</button>
       <div class="say" role="status">${chosen === null ? 'Which picture fits?' : ''}</div>
@@ -120,7 +136,7 @@ function statsScreen() {
     : s.fixed.length ? `You fixed ${s.fixed.length}! Let's practice the last ${n === 1 ? 'one' : n} again.` : `Good work! Let's practice the ${n === 1 ? 'one' : n} you missed. That's how you get better.`;
   return `<h1>All done!</h1>
     <div class="nums"><div><strong>${right}</strong>right</div><div><strong>${count(false)}</strong>wrong</div><div><strong>${time(s.elapsed)}</strong>total time</div><div><strong>${Math.round(s.times.reduce((a, b) => a + (b || 0), 0) / ps.length)} s</strong>to answer each</div></div>
-    <div class="bars">${Object.keys(LABEL).map(t => { const ids = ps.flatMap((p, i) => (p.type === t ? [i] : [])), ok = ids.filter(isRight).length; return `<span>${LABEL[t]}</span><div class="bar"><span style="width:${100 * ok / ids.length}%"></span></div><b>${ok} of ${ids.length}</b>`; }).join('')}</div>
+    <div class="bars">${Object.keys(LABEL).map(t => { const ids = ps.flatMap((p, i) => (p.type === t ? [i] : [])), ok = ids.filter(isRight).length; return `<span>${LABEL[t]} · level ${profile.level[t]}</span><div class="bar"><span style="width:${100 * ok / ids.length}%"></span></div><b>${ok} of ${ids.length}</b>`; }).join('')}</div>
     <p style="font-size:17px">Click a number to see that puzzle again.</p>
     <div class="tiles">${ps.map((_, i) => `<button data-do="look" data-v="${i}" class="${isRight(i) ? '' : s.fixed.includes(i) ? 'fixed' : 'no'}" aria-label="Puzzle ${i + 1}, ${isRight(i) ? 'right' : s.fixed.includes(i) ? 'fixed' : 'wrong'}">${i + 1}${isRight(i) ? '' : s.fixed.includes(i) ? '↻' : '✗'}</button>`).join('')}</div>
     <p><b>${message}</b></p>
@@ -465,7 +481,7 @@ function markDone() {
 }
 
 /*CHEER*/
-const TOTAL = () => puzzles().length;
+const TOTAL = N;
 
 /* ---------- running ---------- */
 let shown = '';
@@ -486,14 +502,14 @@ function draw() {
 
 const ACTIONS = {
   grade: v => { s.grade = v; },
-  resume: () => { s = resume; resume = null; },
-  begin: () => { resume = null; s = { ...fresh(s.grade), phase: 'play' }; },
+  resume: () => { s = resume; resume = null; useProfile(); },
+  begin: () => { resume = null; s = { ...fresh(s.grade), phase: 'play' }; useProfile(); deal(); },
   choose: v => {
-    if (s.phase === 'play') s.answers[s.i] = v;
+    if (s.phase === 'play') { s.answers[s.i] = v; noteAnswer(s.i, isRight(s.i)); }
     else { const g = s.again; g.picks[g.at] = v; if (v === puzzles()[g.ids[g.at]].correct) s.fixed.push(g.ids[g.at]); }
   },
   next: () => {
-    if (s.phase === 'play') { if (s.i === puzzles().length - 1) s.phase = 'stats'; else s.i++; }
+    if (s.phase === 'play') { if (s.i === N() - 1) s.phase = 'stats'; else { s.i++; deal(); } }
     else if (s.again.at === s.again.ids.length - 1) { s.phase = 'stats'; s.again = null; } else s.again.at++;
   },
   back: () => { if (s.phase === 'look') s.phase = 'stats'; else s.i--; },

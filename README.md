@@ -14,9 +14,22 @@ Offline practice pages. The shape pages prepare for the Naglieri screener; the r
 - **Add a page:** put `math-6.html` (or `practice-8.html`, `reading-6.html`) beside the others and rebuild. Saved progress stays. On a published page, keep the order of the questions and the place of each right answer: saved answers are matched by position.
 - Shapes start at page 2. Page 1, a timed test without explanations, comes last.
 
+## Choosing the next question
+
+Every page except the timed test (`practice-1.html`) adapts, using `shared/adapt.js`. The child is not told; the results screen shows the level reached.
+
+- **Levels:** each skill has a level from 1 to 3, kept from page to page. New shape skills start at 1 (2 from grade 3), math and stories at 2.
+- **Easier:** after two misses in a row, or two on the same skill, that skill drops a level and comes next.
+- **Harder:** after three rights in a row on a skill.
+- **Weak skills** come up more often, and the last two questions are easier ones from his strongest skills.
+- **English** changes between stories: 5 of 5 right gives a harder one next, 2 or fewer an easier one. The mystery always comes first, and the last story is never a step up.
+- **Bank:** each page keeps its own questions first and adds extras after them, so sessions saved before this keep their place. Never reorder a page's bank; add new questions at the end.
+- `node shared/test-adapt.js` plays thousands of pretend sessions against the built pages.
+- **Tradeoff:** the score now says less, because the questions follow the child. The levels say more. The real tests are assumed not to adapt, so keep one or two fixed pages for the last weeks.
+
 ## Shape pages
 
-Seven pages modelled on the Naglieri nonverbal screeners. All puzzles are original and none repeats.
+Seven pages modelled on the Naglieri nonverbal screeners. All puzzles are original and none repeats. Each teaching page picks 40 from its own 40 and 120 extras; page 2 gives out only extras, because its own puzzles predate `clarify.js`.
 
 - **Teaching** (`practice-2.html` to `practice-7.html`, from `teach.html`): marks each answer at once, locks it, and animates why it works, twice after a miss. The clock counts up and never ends the session. The last screen shows the results and replays missed puzzles.
 - **Test style** (`practice-1.html`, from `template.html`): no feedback until the end, 30-minute limit.
@@ -33,12 +46,12 @@ Seven pages modelled on the Naglieri nonverbal screeners. All puzzles are origin
 
 ## Reading and math pages
 
-`reading-1..5.html` (4 passages, 20 questions) and `math-1..5.html` (24 questions, 6 skills) teach third-grade work. Same rules as the teaching pages. Reading highlights the words that prove the answer; math draws the steps and says what went wrong.
+`reading-1..5.html` (4 stories, 20 questions, chosen from 9 stories) and `math-1..5.html` (24 questions in 6 skills, chosen from 102) teach third-grade work. Same rules as the teaching pages. Reading highlights the words that prove the answer; math draws the steps and says what went wrong.
 
 - `node school/build.js` writes missing pages; `--force` rebuilds all ten.
 - `node school/test.js` checks every question and recomputes every number sentence.
 - The English pages are short stories only, four a page, with five questions each. Each page opens with one part of a mystery starring Wally Wafflepants and his goat Pickles; each part also works alone. Names are silly and invented on purpose.
-- Passages: `school/reading.js`. Math: `school/math.js`, pictures in `school/art.js`. Screen: `school/lesson.html`.
+- Stories: `school/reading.js` (level 2), `school/more-stories.js` (levels 1 and 3). Math: `school/math.js`, `school/math-levels.js` (levels 1 and 3), pictures in `school/art.js`. Screen: `school/lesson.html`.
 
 ## Develop the shape pages
 - `node build.js` writes missing pages and keeps existing ones; `--force` rebuilds all.

@@ -4,13 +4,33 @@ const assert = require('assert');
 const { pages } = require('./build');
 const num = v => Number(String(v).replace(/[^0-9.]/g, '')), strip = v => v.replace(/<[^>]*>/g, ' ');
 const value = e => Function(`return ${e.replace(/\$/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')}`)();
-let sentences = 0, solved = 0, longest = 0, total = 0;
+let sentences = 0, stories = 0, solved = 0, longest = 0, total = 0;
 const seen = new Set(), spots = [0, 0, 0, 0];
 // Solves the question from its wording alone, without the code that made it.
 function solve(q) {
   const n = (q.q.match(/\d+/g) || []).map(Number); let m;
   if ((m = q.q.match(/^([\d +−×÷]+) = \?$/))) return value(m[1]);
   if ((m = q.q.match(/(\d+) ([+×]) ▢ = (\d+)/))) return m[2] === '+' ? m[3] - m[1] : m[3] / m[1];
+  if (/10 more than/.test(q.q)) return n[1] + 10;
+  if (/100 more than/.test(q.q)) return n[1] + 100;
+  if (/is even/.test(q.q)) { const even = q.options.filter(o => +o[0] % 2 === 0); assert.equal(even.length, 1); return +even[0][0]; }
+  if (/same amount/.test(q.q)) { const same = q.options.map(o => o[0].split('/')).filter(([a, b]) => a * n[1] === +b); assert.equal(same.length, 1); return +same[0].join(''); }
+  if (/same as/.test(q.q)) return n[0] + n[1] + n[2];
+  if (/in all\?/.test(q.q) && n.length === 2) return n[0] + n[1];
+  if (/pop!/.test(q.q)) return n[0] - n[1];
+  if (/hungry goats/.test(q.q)) return n[0] * n[1];
+  if (/dimes/.test(q.q)) return n[0] * 10 + n[1];
+  if (/bakes/.test(q.q)) return (n[0] + n[1]) / n[2];
+  if (/at the start/.test(q.q)) return n[2] - n[1] + n[0];
+  if (/penguins/.test(q.q)) return Math.ceil(n[0] / n[1]);
+  if (/jumps get bigger/.test(q.q)) { const v = strip(q.fig).match(/\d+/g).map(Number), j = v.slice(1).map((b, i) => b - v[i]); assert(j[1] - j[0] === 1 && j[2] - j[1] === 1); return v[3] + j[2] + 1; }
+  if (/Which rule/.test(q.q)) { // exactly one of the rules may fit every row
+    const v = strip(q.fig).match(/\d+/g).map(Number), rows = [0, 2, 4].map(i => [v[i], v[i + 1]]);
+    const fits = q.options.filter(([o]) => rows.every(([a, b]) => (o.startsWith('Add') ? a + num(o) : a * num(o)) === b)); assert.equal(fits.length, 1); return num(fits[0][0]);
+  }
+  if (/Both sides/.test(q.q)) return n[0] * n[1] - n[2];
+  if (/all the way around a/.test(q.q)) return n[0] / 2 - n[1];
+  if (/How long is it\?/.test(q.q)) { const t = n[2] * 60 + n[3] - n[0] * 60 - n[1]; return +`${Math.floor(t / 60)}${t % 60}`; }
   if (/hundreds, \d tens/.test(q.q)) return n[0] * 100 + n[1] * 10 + n[2];
   if (/how much is the/.test(q.q)) return n[1] * 10 ** (2 - String(n[0]).indexOf(n[1]));
   if (/nearest ten\b/.test(q.q)) return Math.round(n[0] / 10) * 10;
@@ -37,6 +57,7 @@ for (const d of pages()) for (const q of d.questions) {
   assert(d.skills[q.skill], where);
   const key = q.q + texts[q.correct] + (q.fig || '') + (q.passage ?? ''); assert(!seen.has(key), `repeat, ${where}`); seen.add(key);
   if (d.kind === 'reading') {
+    stories++;
     const p = d.passages[q.passage].text;
     for (const e of q.evidence) assert.equal(p.reduce((n, t) => n + t.split(e).length - 1, 0), 1, `evidence "${e}", ${where}`);
     if (texts.every((t, i) => i === q.correct || t.length < texts[q.correct].length)) longest++;
@@ -49,4 +70,4 @@ for (const d of pages()) for (const q of d.questions) {
   for (const text of [q.why, ...q.steps.flat(), ...q.steps.flatMap(([, art]) => [...art.matchAll(/<text[^>]*>([^<]*)/g)].map(m => m[1]))])
     for (const [, left, right] of text.startsWith('<') ? [] : text.matchAll(/((?:\$?\d+ [+−×÷] )+\$?\d+) = \$?(\d+)/g)) { sentences++; assert.equal(value(left), +right, `${left} = ${right}, ${where}`); }
 }
-console.log(`PASS ${total} questions, ${solved} math questions solved a second way, ${sentences} number sentences true; answer places A-D ${spots.join('/')}; right reading answer is longest in ${longest} of 100`);
+console.log(`PASS ${total} questions, ${solved} math questions solved a second way, ${sentences} number sentences true; answer places A-D ${spots.join('/')}; right reading answer is longest in ${longest} of ${stories}`);

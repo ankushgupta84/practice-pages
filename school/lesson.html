@@ -60,13 +60,30 @@ mark{color:inherit;border-radius:5px;background:linear-gradient(#ffe27a,#ffe27a)
 'use strict';
 const DATA = "__DATA__";
 const T = DATA.theme, SAVE = 'hicap-school-' + DATA.id, app = document.getElementById('app'), air = document.getElementById('air');
-const Q = DATA.questions, reading = DATA.kind === 'reading';
+const reading = DATA.kind === 'reading', BANK = DATA.questions, N = DATA.count; // the page shows N questions out of a larger bank
+let Q = []; // the questions he has been given so far, in order
+
+/*ADAPT*/
+const BLOCK = reading ? 5 : 1; // English questions come five to a story
+const stories = reading ? DATA.passages.map(p => ({ skill: 'story', level: p.level })) : null;
+let profile = loadProfile(DATA.kind);
+function noteAnswer(i, right) { // first tries only
+  if (!reading) learn(profile, Q[i].skill, right);
+  else if (i % 5 === 4) learnStory(profile, [0, 1, 2, 3, 4].filter(k => isRight(i - k)).length);
+  saveProfile(DATA.kind, profile);
+}
+function deal() { // gives him the next question, or the next story with its five
+  if (s.path.length > s.i) return;
+  if (!reading) { s.path.push(pickNext(profile, BANK, s.path, N)); return; }
+  const story = pickStory(profile, stories, s.path.filter((_, i) => i % 5 === 0).map(id => BANK[id].passage), N / 5);
+  s.path.push(...BANK.flatMap((q, id) => (q.passage === story ? [id] : [])));
+}
 
 /* ---------- state ---------- */
-// answers: first try for each question. done: explanations fully watched. again: the round on missed questions.
-const fresh = () => ({ phase: 'start', i: 0, answers: [], done: [], times: [], elapsed: 0, again: null, extra: 0, fixed: [], look: null });
+// path: the questions given to him, as places in the bank. answers: first try for each question. done: explanations fully watched. again: the round on missed questions.
+const fresh = () => ({ phase: 'start', i: 0, path: [], answers: [], done: [], times: [], elapsed: 0, again: null, extra: 0, fixed: [], look: null });
 const stored = localStorage.getItem(SAVE);
-let resume = stored ? JSON.parse(stored) : null;
+let resume = stored ? withPath(JSON.parse(stored), N, BLOCK) : null;
 let s = fresh();
 const save = () => localStorage.setItem(SAVE, JSON.stringify(s));
 const isRight = i => s.answers[i] === Q[i].correct;
@@ -97,14 +114,14 @@ const ask = q => `<p class="ask ${q.fig ? 'up' : ''}">${esc(q.q)}</p>`;
 
 function questionScreen() {
   const { id, chosen, done } = current(), q = Q[id];
-  const title = s.phase === 'again' ? `Try again ${s.again.at + 1} of ${s.again.ids.length}` : `Question ${id + 1} of ${Q.length}`;
+  const title = s.phase === 'again' ? `Try again ${s.again.at + 1} of ${s.again.ids.length}` : `Question ${id + 1} of ${N}`;
   const mark = i => (s.answers[i] == null ? '' : isRight(i) ? 'yes' : 'no');
   const options = q.options.map(([v], i) => {
     const m = chosen === null ? '' : i === q.correct ? 'yes' : i === chosen ? 'no' : 'dim';
     return `<button class="opt ${m}" data-do="choose" data-v="${i}" ${chosen === null ? '' : 'disabled'}><i>${m === 'yes' ? '✓' : m === 'no' ? '✗' : 'ABCD'[i]}</i><span>${esc(v)}</span></button>`;
   }).join('');
   return `<div class="top"><span class="pill">${title}</span><span class="pill" aria-label="${count(true)} right, ${count(false)} wrong"><b>✓ ${count(true)}</b><i>✗ ${count(false)}</i></span><span class="pill" id="clock"></span></div>
-    <div class="steps">${Q.map((_, i) => `<span class="${mark(i)} ${i === id ? 'here' : ''}"></span>`).join('')}</div>
+    <div class="steps">${Array.from({ length: N }, (_, i) => `<span class="${mark(i)} ${i === id ? 'here' : ''}"></span>`).join('')}</div>
     <div class="card ${DATA.kind}"><div class="left">${reading ? passage(q) : `${ask(q)}<div class="board">${q.fig || ''}</div>`}</div><div class="right">${reading ? ask(q) : ''}${options}<div class="why" role="status"></div></div></div>
     <div class="foot"><button class="arrow" data-do="back" aria-label="Back" ${(s.phase === 'play' && s.i) || s.phase === 'look' ? '' : 'disabled'}>${arrowIcon(true)}</button>
       <div>${done ? '<button class="soft watch" data-do="watch">↻ Watch again</button>' : ''}</div>
@@ -116,8 +133,8 @@ function statsScreen() {
   const message = !count(false) ? 'Every single one right. Wow!' : !n ? 'You fixed every question you missed. Great work!'
     : s.fixed.length ? `You fixed ${s.fixed.length}! Let's practice the last ${n === 1 ? 'one' : n} again.` : `Good work! Let's practice the ${n === 1 ? 'one' : n} you missed. That's how you get better.`;
   return `<h1>All done!</h1>
-    <div class="nums"><div><strong>${right}</strong>right</div><div><strong>${count(false)}</strong>wrong</div><div><strong>${time(s.elapsed)}</strong>total time</div><div><strong>${Math.round(s.times.reduce((a, b) => a + (b || 0), 0) / Q.length)} s</strong>to answer each</div></div>
-    <div class="bars">${Object.entries(DATA.skills).map(([k, label]) => { const ids = Q.flatMap((q, i) => (q.skill === k ? [i] : [])), ok = ids.filter(isRight).length; return `<span>${label}</span><div class="bar"><span style="width:${100 * ok / ids.length}%"></span></div><b>${ok} of ${ids.length}</b>`; }).join('')}</div>
+    <div class="nums"><div><strong>${right}</strong>right</div><div><strong>${count(false)}</strong>wrong</div><div><strong>${time(s.elapsed)}</strong>total time</div><div><strong>${Math.round(s.times.reduce((a, b) => a + (b || 0), 0) / N)} s</strong>to answer each</div>${reading ? `<div><strong>${profile.level.story} of 3</strong>story level</div>` : ''}</div>
+    <div class="bars">${Object.entries(DATA.skills).map(([k, label]) => { const ids = Q.flatMap((q, i) => (q.skill === k ? [i] : [])), ok = ids.filter(isRight).length; return `<span>${label}${reading ? '' : ` · level ${profile.level[k]}`}</span><div class="bar"><span style="width:${100 * ok / ids.length}%"></span></div><b>${ok} of ${ids.length}</b>`; }).join('')}</div>
     <p style="font-size:17px">Click a number to see that question again.</p>
     <div class="tiles">${Q.map((_, i) => `<button data-do="look" data-v="${i}" class="${isRight(i) ? '' : s.fixed.includes(i) ? 'fixed' : 'no'}" aria-label="Question ${i + 1}, ${isRight(i) ? 'right' : s.fixed.includes(i) ? 'fixed' : 'wrong'}">${i + 1}${isRight(i) ? '' : s.fixed.includes(i) ? '↻' : '✗'}</button>`).join('')}</div>
     <p><b>${message}</b></p>
@@ -214,17 +231,18 @@ function markDone() {
 }
 
 /*CHEER*/
-const TOTAL = () => Q.length;
+const TOTAL = () => N;
 
 /* ---------- running ---------- */
 let shown = '';
 function draw() {
+  Q = s.path.map(id => BANK[id]);
   runId++;
   air.replaceChildren();
   const now = current(), view = `${s.phase}${now ? now.id : ''}`;
   app.className = `${now ? '' : 'calm'} ${view === shown ? '' : 'enter'}`;
   shown = view;
-  usePalette(+DATA.id.slice(-1) - 1 + (now ? (reading ? Q[now.id].passage : Math.floor(now.id / 6)) : 0)); // new colors for each passage, or every 6 math questions
+  usePalette(+DATA.id.slice(-1) - 1 + (now ? (reading ? Math.floor(now.id / 5) : Math.floor(now.id / 6)) : 0)); // new colors for each passage, or every 6 math questions
   app.innerHTML = SCREENS[s.phase]();
   clock();
   if (s.phase !== 'start') save();
@@ -234,13 +252,13 @@ function draw() {
 
 const ACTIONS = {
   resume: () => { s = resume; resume = null; },
-  begin: () => { resume = null; s = { ...fresh(), phase: 'play' }; },
+  begin: () => { resume = null; s = { ...fresh(), phase: 'play' }; deal(); },
   choose: v => {
-    if (s.phase === 'play') s.answers[s.i] = v;
+    if (s.phase === 'play') { s.answers[s.i] = v; noteAnswer(s.i, isRight(s.i)); }
     else { const g = s.again; g.picks[g.at] = v; if (v === Q[g.ids[g.at]].correct) s.fixed.push(g.ids[g.at]); }
   },
   next: () => {
-    if (s.phase === 'play') { if (s.i === Q.length - 1) s.phase = 'stats'; else s.i++; }
+    if (s.phase === 'play') { if (s.i === N - 1) s.phase = 'stats'; else { s.i++; deal(); } }
     else if (s.again.at === s.again.ids.length - 1) { s.phase = 'stats'; s.again = null; } else s.again.at++;
   },
   back: () => { if (s.phase === 'look') s.phase = 'stats'; else s.i--; },
@@ -263,6 +281,10 @@ addEventListener('resize', () => { fit(); if (current()) draw(); });
 fit();
 
 // Counts up through puzzles and explanations, and never ends the session.
+if (!profile) { // the first page since the pages began to adapt: learn from the answers already on it
+  profile = newProfile(reading ? ['story'] : Object.keys(DATA.skills), 2);
+  if (resume) { s = resume; Q = s.path.map(id => BANK[id]); s.answers.forEach((_, i) => noteAnswer(i, isRight(i))); s = fresh(); Q = []; }
+}
 let last = Date.now();
 setInterval(() => {
   const now = Date.now(), sec = Math.min(2, (now - last) / 1000);

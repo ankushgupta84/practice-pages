@@ -14,7 +14,7 @@ const isCell = c => !Array.isArray(c);
 
 // How far apart two pictures must be. Sizes next to each other (small-medium, medium-large) and marks inside small shapes do not count.
 const lines = (a, b) => a.filter(l => !b.includes(l)).length + b.filter(l => !a.includes(l)).length;
-const cellsDiffer = (a, b) => ['shape', 'fill', 'rot', 'count'].some(k => a[k] !== b[k]) || (a.inner !== b.inner && a.size !== 1) || Math.abs((a.size || 3) - (b.size || 3)) === 2;
+const cellsDiffer = (a, b) => ['shape', 'fill', 'rot', 'count'].some(k => a[k] !== b[k]) || (a.inner !== b.inner && a.size !== 1 && b.size !== 1) || Math.abs((a.size || 3) - (b.size || 3)) === 2;
 function clear(p, a, b) {
   if (p.stem.design) return difference(p.stem.design, a, b) >= 0.3 && slidDifference(p.stem.design, a, b) >= 0.15;
   if (p.type === 'combine') return lines(a, b) >= 3 || Math.max(a.length, b.length) >= 2 * Math.min(a.length, b.length);
