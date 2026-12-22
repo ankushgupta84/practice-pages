@@ -14,7 +14,7 @@ const SKILLS = {
   math: { num: 'Numbers and fractions', calc: 'Add, subtract, multiply, divide', story: 'Story problems', pattern: 'Patterns and missing numbers', measure: 'Shapes, time and measuring', data: 'Graphs, tables and chance' },
 };
 const BADGE = { reading: '📖', math: '✏️' };
-const INTRO = { reading: 'Read each page. Pick the best answer. Then see the clues that prove it.', math: 'Pick the right answer. Then watch how it works. You can use paper and a pencil.' };
+const INTRO = { reading: 'Read each story. Pick the best answer. Then see the clues in the story.', math: 'Pick the right answer. Then watch how it works. You can use paper and a pencil.' };
 
 function pages() {
   const seen = new Set(), all = [];
