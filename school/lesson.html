@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--zoom:1;/*THEME*/;--c0:#2a69c9;--c1:#b85400;--c2:#8650d6;--c3:#c22f7c;--c4:#0c7583;--yes:#4fae83;--no:#ee8573}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:20px/1.4 ui-rounded,Nunito,Quicksand,Ubuntu,"Trebuchet MS",sans-serif}
+main{width:980px;max-width:100%;margin:auto;padding:14px 24px;zoom:var(--zoom);height:calc(100vh/var(--zoom));display:flex;flex-direction:column;gap:12px}
+main.calm{align-items:center;justify-content:center;text-align:center}
+h1{font-size:44px;line-height:1.15;margin:0}p{margin:0;max-width:60ch}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.go,.soft{border-radius:999px;padding:12px 30px;font-weight:700;transition:transform .25s,box-shadow .25s}
+.go{background:var(--accent);color:#fff;box-shadow:0 8px 20px -8px var(--accent)}.soft{background:#ffffffc4}
+.watch{border:3px solid var(--accent);color:var(--accent);background:#fff;padding:8px 22px}
+.go:hover:not(:disabled),.soft:hover{transform:translateY(-2px)}.go:disabled{opacity:.35;cursor:default;box-shadow:none}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
+.badge{font-size:84px;line-height:1.1}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:22px;height:38px}
+.top .pill:first-child{background:var(--accent);color:#fff}.pill{background:#ffffffd0;border-radius:999px;padding:3px 18px;font-variant-numeric:tabular-nums}.pill b{color:#26744f}.pill i{font-style:normal;color:#b54835;margin-left:14px}
+.steps{display:flex;gap:4px;height:8px}.steps span{flex:1;border-radius:4px;background:#ffffffb0;transition:background .5s}.steps .yes{background:var(--yes)}.steps .no{background:var(--no)}.steps .here{box-shadow:0 0 0 2px var(--accent)}
+.card{border:5px solid color-mix(in srgb,var(--a) 55%,#fff);flex:1;min-height:0;background:#fffffff0;border-radius:30px;box-shadow:0 18px 50px -24px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.mark{position:absolute;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;display:grid;place-items:center;font-size:20px}.yes>.mark{background:#26744f}.no>.mark{background:#b54835}
+.foot{display:flex;align-items:center;gap:14px;height:66px}.say{flex:1;text-align:center;font-weight:700;font-size:22px;line-height:1.25}
+.arrow{color:var(--accent);line-height:0;padding:6px}.arrow svg{width:64px;height:44px}.arrow:disabled{opacity:.2;cursor:default}.arrow.ready{color:#26744f}
+#air{position:fixed;inset:0;pointer-events:none;overflow:hidden}.ghost{position:fixed;transform-origin:0 0}.ghost>.layer{position:absolute;inset:0}.ghost.paper{background:#fff;border-radius:16px;box-shadow:0 14px 34px -14px #0008}
+.dot{position:fixed;border-radius:50%}
+.nums{display:flex;gap:18px}.nums div{background:#ffffffc4;border-radius:24px;padding:10px 30px;min-width:150px;font-weight:700}.nums strong{display:block;font-size:42px;line-height:1.15}
+.tiles{display:grid;grid-template-columns:repeat(20,1fr);gap:6px}.tiles button{width:40px;height:36px;border-radius:12px;color:#fff;font-weight:700;font-size:16px;background:#26744f}.tiles .no{background:#b54835}.tiles .fixed{background:#8a6d1f}
+/* Motion is the lesson here, so it plays even when the desktop has animations turned off. */
+.arrow.ready{animation:blink 1.3s ease-in-out infinite}@keyframes blink{50%{opacity:.35;transform:scale(1.16)}}
+.enter .card>*{animation:enter .55s cubic-bezier(.2,.8,.3,1) both}.enter .options{animation-delay:.12s!important}@keyframes enter{from{opacity:0;transform:translateY(22px)}}
+.calm>*{animation:enter .6s cubic-bezier(.2,.8,.3,1) both}
+.card{flex-direction:row;align-items:stretch;gap:0;padding:0;overflow:hidden}.card>*{min-width:0}
+.left{width:60%;padding:14px 26px;display:flex;flex-direction:column;justify-content:center;gap:14px}.right{width:40%;padding:14px 22px;background:color-mix(in srgb,var(--b) 38%,#fff);display:flex;flex-direction:column;justify-content:center;gap:11px}
+.ask{font-weight:700;font-size:22px;line-height:1.3}.math .ask{color:var(--accent);font-size:25px;text-align:center;margin:auto;max-width:none}.math .ask.up{margin:0 auto}
+.text{font-size:18px;line-height:1.38}.text h2{font-size:21px;margin:0 0 6px;text-align:center;background:var(--accent);color:#fff;border-radius:14px;padding:0 12px}.text p{max-width:none;margin:0 0 7px;white-space:pre-line}.text.poem p{margin:0 0 11px 60px;font-size:19px}
+mark{color:inherit;border-radius:5px;background:linear-gradient(#ffe27a,#ffe27a) no-repeat 0 0/0 100%}mark.on{background-size:100% 100%}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:#fff;border:3px solid color-mix(in srgb,var(--c) 60%,#fff);border-radius:18px;padding:8px 14px;font-size:18.5px;line-height:1.25;min-height:50px;transition:transform .25s,border-color .3s,opacity .4s,box-shadow .3s}
+.opt i{font-style:normal;font-weight:700;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}.opt span{flex:1}
+.opt:nth-of-type(1){--c:var(--c0)}.opt:nth-of-type(2){--c:var(--c1)}.opt:nth-of-type(3){--c:var(--c2)}.opt:nth-of-type(4){--c:var(--c3)}
+.math .opt{font-size:23px;font-weight:700}
+.opt:not(:disabled):hover{transform:translateX(5px);border-color:var(--accent)}.opt:disabled{cursor:default}.opt.dim{opacity:.45}.opt.yes{border-color:var(--yes);box-shadow:0 0 0 3px var(--yes)}.opt.yes i{background:#26744f;color:#fff}.opt.no{border-color:var(--no);box-shadow:0 0 0 3px var(--no)}.opt.no i{background:#b54835;color:#fff}
+.why{min-height:98px;font-weight:700;font-size:19px;line-height:1.3;display:flex;align-items:center}
+.art{width:100%;max-height:285px;display:block}.art text{fill:var(--ink);font-weight:700;font-family:inherit}.art .a{transform-box:fill-box;transform-origin:center}
+.foot>div{flex:1;display:flex;justify-content:center}
+.bars{display:grid;grid-template-columns:auto 330px auto;gap:7px 16px;align-items:center;text-align:left;font-size:18px}
+.bar{height:14px;border-radius:7px;background:#ffffffc4;overflow:hidden}.bar span{display:block;height:100%;border-radius:7px;background:var(--yes)}
+.enter .card>*{animation:none}.enter .left>*,.enter .right>*{animation:enter .5s cubic-bezier(.2,.8,.3,1) both}
+.tiles{grid-template-columns:repeat(12,1fr)}.tiles button{width:46px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="air" aria-hidden="true"></div>
+<script>
+'use strict';
+const DATA = "__DATA__";
+const T = DATA.theme, SAVE = 'hicap-school-' + DATA.id, app = document.getElementById('app'), air = document.getElementById('air');
+const Q = DATA.questions, reading = DATA.kind === 'reading';
+
+/* ---------- state ---------- */
+// answers: first try for each question. done: explanations fully watched. again: the round on missed questions.
+const fresh = () => ({ phase: 'start', i: 0, answers: [], done: [], times: [], elapsed: 0, again: null, extra: 0, fixed: [], look: null });
+const stored = localStorage.getItem(SAVE);
+let resume = stored ? JSON.parse(stored) : null;
+let s = fresh();
+const save = () => localStorage.setItem(SAVE, JSON.stringify(s));
+const isRight = i => s.answers[i] === Q[i].correct;
+const count = ok => s.answers.filter((_, i) => isRight(i) === ok).length;
+const toFix = () => Q.flatMap((_, i) => (isRight(i) || s.fixed.includes(i) ? [] : [i]));
+const time = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+const esc = v => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+// The question on screen, whichever round it belongs to.
+function current() {
+  if (s.phase === 'play') return { id: s.i, chosen: s.answers[s.i] ?? null, done: !!s.done[s.i] };
+  if (s.phase === 'again') { const { ids, at, picks, done } = s.again; return { id: ids[at], chosen: picks[at] ?? null, done: !!done[at] }; }
+  if (s.phase === 'look') return { id: s.look, chosen: s.answers[s.look], done: true };
+  return null;
+}
+
+/* ---------- screens ---------- */
+const arrowIcon = flip => `<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M5 14H34V5L59 22L34 39V30H5Z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round" ${flip ? 'transform="matrix(-1 0 0 1 64 0)"' : ''}/></svg>`;
+
+// The passage, with the sentences that prove the answer wrapped so they can be highlighted.
+function passage(q) {
+  const { title, kind, text } = DATA.passages[q.passage];
+  let body = text.map(p => `<p>${esc(p)}</p>`).join('');
+  for (const e of q.evidence) body = body.replace(esc(e), () => `<mark>${esc(e)}</mark>`);
+  return `<div class="text ${kind}"><h2>${esc(title)}</h2>${body}</div>`;
+}
+const ask = q => `<p class="ask ${q.fig ? 'up' : ''}">${esc(q.q)}</p>`;
+
+function questionScreen() {
+  const { id, chosen, done } = current(), q = Q[id];
+  const title = s.phase === 'again' ? `Try again ${s.again.at + 1} of ${s.again.ids.length}` : `Question ${id + 1} of ${Q.length}`;
+  const mark = i => (s.answers[i] == null ? '' : isRight(i) ? 'yes' : 'no');
+  const options = q.options.map(([v], i) => {
+    const m = chosen === null ? '' : i === q.correct ? 'yes' : i === chosen ? 'no' : 'dim';
+    return `<button class="opt ${m}" data-do="choose" data-v="${i}" ${chosen === null ? '' : 'disabled'}><i>${m === 'yes' ? '✓' : m === 'no' ? '✗' : 'ABCD'[i]}</i><span>${esc(v)}</span></button>`;
+  }).join('');
+  return `<div class="top"><span class="pill">${title}</span><span class="pill" aria-label="${count(true)} right, ${count(false)} wrong"><b>✓ ${count(true)}</b><i>✗ ${count(false)}</i></span><span class="pill" id="clock"></span></div>
+    <div class="steps">${Q.map((_, i) => `<span class="${mark(i)} ${i === id ? 'here' : ''}"></span>`).join('')}</div>
+    <div class="card ${DATA.kind}"><div class="left">${reading ? passage(q) : `${ask(q)}<div class="board">${q.fig || ''}</div>`}</div><div class="right">${reading ? ask(q) : ''}${options}<div class="why" role="status"></div></div></div>
+    <div class="foot"><button class="arrow" data-do="back" aria-label="Back" ${(s.phase === 'play' && s.i) || s.phase === 'look' ? '' : 'disabled'}>${arrowIcon(true)}</button>
+      <div>${done ? '<button class="soft watch" data-do="watch">↻ Watch again</button>' : ''}</div>
+      ${s.phase === 'look' ? '' : `<button class="arrow ${done ? 'ready' : ''}" data-do="next" aria-label="Next" ${done ? '' : 'disabled'}>${arrowIcon()}</button>`}</div>`;
+}
+
+function statsScreen() {
+  const right = count(true), left = toFix(), n = left.length;
+  const message = !count(false) ? 'Every single one right. Wow!' : !n ? 'You fixed every question you missed. Great work!'
+    : s.fixed.length ? `You fixed ${s.fixed.length}! Let's practice the last ${n === 1 ? 'one' : n} again.` : `Good work! Let's practice the ${n === 1 ? 'one' : n} you missed. That's how you get better.`;
+  return `<h1>All done!</h1>
+    <div class="nums"><div><strong>${right}</strong>right</div><div><strong>${count(false)}</strong>wrong</div><div><strong>${time(s.elapsed)}</strong>total time</div><div><strong>${Math.round(s.times.reduce((a, b) => a + (b || 0), 0) / Q.length)} s</strong>to answer each</div></div>
+    <div class="bars">${Object.entries(DATA.skills).map(([k, label]) => { const ids = Q.flatMap((q, i) => (q.skill === k ? [i] : [])), ok = ids.filter(isRight).length; return `<span>${label}</span><div class="bar"><span style="width:${100 * ok / ids.length}%"></span></div><b>${ok} of ${ids.length}</b>`; }).join('')}</div>
+    <p style="font-size:17px">Click a number to see that question again.</p>
+    <div class="tiles">${Q.map((_, i) => `<button data-do="look" data-v="${i}" class="${isRight(i) ? '' : s.fixed.includes(i) ? 'fixed' : 'no'}" aria-label="Question ${i + 1}, ${isRight(i) ? 'right' : s.fixed.includes(i) ? 'fixed' : 'wrong'}">${i + 1}${isRight(i) ? '' : s.fixed.includes(i) ? '↻' : '✗'}</button>`).join('')}</div>
+    <p><b>${message}</b></p>
+    <div class="row">${n ? `<button class="go" data-do="again">Practice ${n === 1 ? 'it' : 'these'} again</button>` : ''}<button class="soft" data-do="restart">Start over</button></div>`;
+}
+
+const SCREENS = {
+  start: () => `<div class="badge">${T.badge}</div><h1>${T.title}</h1><p>${T.intro}</p>
+    ${resume ? '<button class="go" data-do="resume">Keep going where I stopped</button>' : ''}
+    <button class="${resume ? 'soft' : 'go'}" data-do="begin">${resume ? 'Start from the beginning' : 'Start'}</button>`,
+  play: questionScreen, again: questionScreen, look: questionScreen, stats: statsScreen,
+};
+
+function clock() {
+  const el = document.getElementById('clock');
+  if (el) el.textContent = `⏱ ${time(s.phase === 'again' ? s.extra : s.elapsed)}`;
+}
+
+/* ---------- explaining ---------- */
+let PACE = 1, speed = 1, runId = 0, busy = false;
+const STOP = Symbol('screen changed');
+const say = text => { document.querySelector('.why').textContent = text; };
+const board = html => { document.querySelector('.board').innerHTML = html; document.querySelector('.ask').classList.add('up'); };
+const readTime = text => 900 + 330 * text.split(' ').length; // slow enough for a young reader
+
+function tools(run) {
+  const check = v => { if (run !== runId) throw STOP; return v; };
+  const wait = ms => new Promise(r => setTimeout(r, ms * PACE * speed)).then(check);
+  const tween = (el, frames, ms, easing = 'cubic-bezier(.45,.05,.25,1)') => el.animate(frames, { duration: ms * PACE * speed, easing, fill: 'both' }).finished.then(check);
+  return { wait, tween };
+}
+function sparkle(target) {
+  const r = target.getBoundingClientRect(), size0 = r.height;
+  for (let i = 0; i < 12; i++) {
+    const d = document.createElement('div'), a = i / 12 * 2 * Math.PI, size = size0 * (.12 + .06 * (i % 3));
+    d.className = 'dot';
+    d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;width:${size}px;height:${size}px;background:${['var(--b)', 'var(--a)', 'var(--yes)'][i % 3]}`;
+    air.append(d);
+    d.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r.width * .55}px,${Math.sin(a) * size0 * 1.4}px) scale(1)`, opacity: 0 }], { duration: 900 * PACE, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }).finished.then(() => d.remove());
+  }
+}
+
+// Reading: a highlighter runs over the words that prove the answer.
+async function showEvidence(q, t) {
+  say(q.evidence.length > 1 ? 'Look at these clues.' : 'Look at this clue.');
+  await t.wait(500);
+  for (const m of document.querySelectorAll('mark')) {
+    await t.tween(m, [{ backgroundSize: '0 100%' }, { backgroundSize: '100% 100%' }], Math.max(600, m.textContent.length * 38), 'linear');
+    m.classList.add('on');
+    await t.wait(500 + 90 * m.textContent.split(' ').length);
+  }
+}
+// Math: each step is a sentence and a picture that builds up piece by piece.
+async function showSteps(q, t) {
+  for (const [text, art] of q.steps) {
+    say(text); board(art);
+    const parts = [...document.querySelectorAll('.board .a')], gap = Math.min(420, 2600 / parts.length), started = Date.now();
+    await Promise.all(parts.map(async (el, i) => { el.style.opacity = 0; await t.wait(250 + i * gap); el.style.opacity = ''; await t.tween(el, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], 450, 'cubic-bezier(.3,1.35,.5,1)'); }));
+    await t.wait(Math.max(900, readTime(text) - (Date.now() - started) / (PACE * speed)));
+  }
+}
+function settle(q, right) { // the finished explanation, with no motion
+  if (reading) document.querySelectorAll('mark').forEach(m => m.classList.add('on')); else board(q.steps.at(-1)[1]);
+  say(`${right ? 'Yes!' : "Here's why:"} ${q.why}`);
+}
+
+// Plays the explanation, then lets him move on. After a miss it plays a second time; the arrow already works, so he can skip that one.
+async function explain(second = false) {
+  const run = ++runId, { id, chosen, done } = current(), q = Q[id], right = chosen === q.correct, t = tools(run);
+  speed = right ? .8 : 1.1; // he needs less time when he already knew it
+  air.replaceChildren();
+  document.querySelectorAll('mark').forEach(m => { m.getAnimations().forEach(a => a.cancel()); m.classList.remove('on'); });
+  busy = true;
+  try {
+    if (second) { say('Watch once more.'); await t.wait(1100); }
+    else if (right && !done) { say(cheerWord(id)); sparkle(document.querySelector('.opt.yes')); await t.wait(900); }
+    else if (!right) { const text = `Not quite. ${q.options[chosen][1] || ''}`; say(text); await t.tween(document.querySelector('.opt.no'), [0, -7, 6, -4, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), 550); await t.wait(readTime(text)); }
+    await (reading ? showEvidence : showSteps)(q, t);
+  } catch (e) {
+    if (e === STOP) return;
+    busy = false; markDone(); draw();
+    throw e; // he can still move on, and the fault shows in the console
+  }
+  markDone();
+  draw();
+  if (right || done) { busy = false; return; }
+  const here = runId;
+  await new Promise(r => setTimeout(r, readTime(q.why) * 1.2 * PACE)); // time to read the reason
+  if (here === runId) explain(true);
+}
+function markDone() {
+  if (s.phase === 'play') s.done[s.i] = true;
+  if (s.phase === 'again') s.again.done[s.again.at] = true;
+}
+
+/*CHEER*/
+const TOTAL = () => Q.length;
+
+/* ---------- running ---------- */
+let shown = '';
+function draw() {
+  runId++;
+  air.replaceChildren();
+  const now = current(), view = `${s.phase}${now ? now.id : ''}`;
+  app.className = `${now ? '' : 'calm'} ${view === shown ? '' : 'enter'}`;
+  shown = view;
+  usePalette(+DATA.id.slice(-1) - 1 + (now ? (reading ? Q[now.id].passage : Math.floor(now.id / 6)) : 0)); // new colors for each passage, or every 6 math questions
+  app.innerHTML = SCREENS[s.phase]();
+  clock();
+  if (s.phase !== 'start') save();
+  if (!now || now.chosen === null) return;
+  if (now.done) settle(Q[now.id], now.chosen === Q[now.id].correct); else explain();
+}
+
+const ACTIONS = {
+  resume: () => { s = resume; resume = null; },
+  begin: () => { resume = null; s = { ...fresh(), phase: 'play' }; },
+  choose: v => {
+    if (s.phase === 'play') s.answers[s.i] = v;
+    else { const g = s.again; g.picks[g.at] = v; if (v === Q[g.ids[g.at]].correct) s.fixed.push(g.ids[g.at]); }
+  },
+  next: () => {
+    if (s.phase === 'play') { if (s.i === Q.length - 1) s.phase = 'stats'; else s.i++; }
+    else if (s.again.at === s.again.ids.length - 1) { s.phase = 'stats'; s.again = null; } else s.again.at++;
+  },
+  back: () => { if (s.phase === 'look') s.phase = 'stats'; else s.i--; },
+  again: () => { s.extra = 0; s.again = { ids: toFix(), at: 0, picks: [], done: [] }; s.phase = 'again'; },
+  look: v => { s.look = v; s.phase = 'look'; },
+  restart: () => { localStorage.removeItem(SAVE); s = fresh(); },
+};
+app.addEventListener('click', e => {
+  const b = e.target.closest('button[data-do]');
+  if (!b || b.disabled) return;
+  if (b.dataset.do === 'watch') { explain(); return; }
+  const from = s.phase === 'play' ? s.i : null;
+  ACTIONS[b.dataset.do](b.dataset.v === undefined ? undefined : Number(b.dataset.v));
+  draw();
+  if (b.dataset.do === 'next') maybeCheer(from, TOTAL());
+});
+
+const fit = () => document.documentElement.style.setProperty('--zoom', Math.min(innerWidth / 980, innerHeight / 700));
+addEventListener('resize', () => { fit(); if (current()) draw(); });
+fit();
+
+// Counts up through puzzles and explanations, and never ends the session.
+let last = Date.now();
+setInterval(() => {
+  const now = Date.now(), sec = Math.min(2, (now - last) / 1000);
+  last = now;
+  if (cheering || (s.phase !== 'play' && s.phase !== 'again')) return;
+  if (s.phase === 'play') s.elapsed += sec; else s.extra += sec;
+  if (s.phase === 'play' && s.answers[s.i] == null) s.times[s.i] = (s.times[s.i] || 0) + sec;
+  clock(); save();
+}, 1000);
+draw();
+</script>
+</body>
+</html>

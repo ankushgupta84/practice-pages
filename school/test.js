@@ -1,0 +1,52 @@
+// node school/test.js: checks every question; recomputes each number sentence shown to the child.
+'use strict';
+const assert = require('assert');
+const { pages } = require('./build');
+const num = v => Number(String(v).replace(/[^0-9.]/g, '')), strip = v => v.replace(/<[^>]*>/g, ' ');
+const value = e => Function(`return ${e.replace(/\$/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')}`)();
+let sentences = 0, solved = 0, longest = 0, total = 0;
+const seen = new Set(), spots = [0, 0, 0, 0];
+// Solves the question from its wording alone, without the code that made it.
+function solve(q) {
+  const n = (q.q.match(/\d+/g) || []).map(Number); let m;
+  if ((m = q.q.match(/^([\d +−×÷]+) = \?$/))) return value(m[1]);
+  if ((m = q.q.match(/(\d+) ([+×]) ▢ = (\d+)/))) return m[2] === '+' ? m[3] - m[1] : m[3] / m[1];
+  if (/hundreds, \d tens/.test(q.q)) return n[0] * 100 + n[1] * 10 + n[2];
+  if (/how much is the/.test(q.q)) return n[1] * 10 ** (2 - String(n[0]).indexOf(n[1]));
+  if (/nearest ten\b/.test(q.q)) return Math.round(n[0] / 10) * 10;
+  if (/nearest hundred/.test(q.q)) return Math.round(n[0] / 100) * 100;
+  if (/gives away/.test(q.q)) return n[0] * n[1] - n[2];
+  if (/A train/.test(q.q)) return n[0] + n[1] - n[2];
+  if (/same number/.test(q.q)) return n[0] / n[1];
+  if (/This month/.test(q.q)) return n[0] - n[1];
+  if (/years old/.test(q.q)) return n[1] * n[2];
+  if (/\$20 bill/.test(q.q)) return 20 - n[0] * n[1];
+  if (/minutes\. What time/.test(q.q)) { const e = n[0] * 60 + n[1] + n[2]; return +`${Math.floor(e / 60)}${String(e % 60).padStart(2, '0')}`; }
+  if (/next\?/.test(q.q)) { const v = strip(q.fig).match(/\d+/g).map(Number), [a, b, c, d] = v; assert.equal(v.length, 4); return b - a === d - c ? d + b - a : d * b / a; }
+  if (/perimeter/.test(q.q)) { const [w, h] = strip(q.fig).match(/\d+/g).map(Number); return 2 * (w + h); }
+  if (/square units/.test(q.q)) return q.fig.match(/<rect/g).length;
+  if (/shaded/.test(q.q)) return +`${q.fig.match(/fill:var\(--a\)/g).length}${q.fig.match(/<rect/g).length}`;
+  if (/(greatest|least)\?/.test(q.q)) return Math[/greatest/.test(q.q) ? 'max' : 'min'](...q.options.map(o => +o[0]));
+  if (/(biggest|smallest)\?/.test(q.q)) { const ds = q.options.map(o => +o[0].slice(2)); return +`1${Math[/biggest/.test(q.q) ? 'min' : 'max'](...ds)}`; }
+  return null; // read from a picture; checked by eye
+}
+for (const d of pages()) for (const q of d.questions) {
+  const where = `${d.id}: ${q.q}`, texts = q.options.map(o => o[0]);
+  total++; spots[q.correct]++;
+  assert.equal(new Set(texts).size, 4, `options repeat, ${where}`);
+  assert(d.skills[q.skill], where);
+  const key = q.q + texts[q.correct] + (q.fig || '') + (q.passage ?? ''); assert(!seen.has(key), `repeat, ${where}`); seen.add(key);
+  if (d.kind === 'reading') {
+    const p = d.passages[q.passage].text;
+    for (const e of q.evidence) assert.equal(p.reduce((n, t) => n + t.split(e).length - 1, 0), 1, `evidence "${e}", ${where}`);
+    if (texts.every((t, i) => i === q.correct || t.length < texts[q.correct].length)) longest++;
+    continue;
+  }
+  q.options.forEach(([v, note], i) => assert.equal(!note, i === q.correct, `note on ${v}, ${where}`));
+  const answer = solve(q);
+  if (answer !== null) { solved++; assert.equal(num(texts[q.correct]), answer, where); }
+  // Every "a + b = c" in the reasons and pictures must be true.
+  for (const text of [q.why, ...q.steps.flat(), ...q.steps.flatMap(([, art]) => [...art.matchAll(/<text[^>]*>([^<]*)/g)].map(m => m[1]))])
+    for (const [, left, right] of text.startsWith('<') ? [] : text.matchAll(/((?:\$?\d+ [+−×÷] )+\$?\d+) = \$?(\d+)/g)) { sentences++; assert.equal(value(left), +right, `${left} = ${right}, ${where}`); }
+}
+console.log(`PASS ${total} questions, ${solved} math questions solved a second way, ${sentences} number sentences true; answer places A-D ${spots.join('/')}; right reading answer is longest in ${longest} of 100`);

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--zoom:1;/*THEME*/}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--page);color:var(--ink);font:20px/1.4 "Trebuchet MS","Segoe UI",Ubuntu,sans-serif}
+main{max-width:980px;margin:auto;padding:12px 24px;zoom:var(--zoom);min-height:calc(100vh/var(--zoom));display:flex;flex-direction:column}
+main.scene{max-width:none;background:linear-gradient(var(--sky1),var(--sky2));color:#fff;align-items:center;justify-content:center;text-align:center}
+h1{font-size:40px;margin:0 0 8px;line-height:1.15}h2{margin:0 0 8px}p{margin:6px 0;max-width:60ch}
+button{font:inherit;font-weight:700;border:2px solid var(--accent);background:#fff;color:var(--accent);border-radius:12px;padding:11px 24px;cursor:pointer}
+button.go{background:var(--accent);color:#fff}.scene button.go{background:var(--glow);border-color:var(--glow);color:#1b1b2b}
+button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:4px solid var(--glow);outline-offset:3px}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;margin:14px 0}
+.pick button{background:#ffffff1f;border-color:#ffffff66;color:#fff}.pick button[aria-pressed=true]{background:#fff;color:var(--sky1);border-color:var(--glow)}
+.pick .hero{font-size:46px;line-height:1.1;padding:10px 18px}.hero small{display:block;font-size:15px}
+.link{border:0;background:none;color:inherit;text-decoration:underline;font-weight:400;padding:8px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#clock{font-size:26px;line-height:1.3;min-width:150px;text-align:center;border:2px solid var(--accent);border-radius:20px;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,var(--tint,#bfe8c9) var(--p,100%),#fff var(--p,100%))}#clock.low{--tint:#ffd08a}
+.track{position:relative;height:36px;margin:4px 14px 10px}.track:before{content:"";position:absolute;left:0;right:0;top:17px;height:4px;border-radius:2px;background:#0002}
+.track span{position:absolute;top:0;transform:translateX(-50%);font-size:22px;line-height:36px}.track .off{filter:grayscale(1);opacity:.45}.track .ride{font-size:28px;transition:left .4s}
+.work{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.stem{display:grid;gap:8px}.cell{background:#fff;border:2px solid #0003;border-radius:10px;display:grid;place-items:center;aspect-ratio:1}
+.cell.ask{border:3px dashed var(--accent);font-size:44px;font-weight:700;color:var(--accent)}
+.stem.wall{gap:0;background:#fff;border:3px solid var(--ink);border-radius:6px}.wall .cell{border:0;border-radius:0;background:none}.wall .cell.ask{background:var(--page);border:0}
+.options{display:flex;gap:16px;justify-content:center}.options button{width:120px;aspect-ratio:1;padding:6px;border:3px solid #0003;border-radius:14px}
+.options button:hover{border-color:var(--accent)}.options button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent)}
+.piece{display:grid;grid-template-columns:1fr 1fr}svg.pic{width:100%;height:100%;display:block}
+.panel{position:relative;flex:1;display:flex;flex-direction:column;border:1px solid #0002;color:#222;--ink:#222}
+.panel .bar{background:#7d7d7d;color:#fff;padding:4px 16px;font-size:16px}.panel .work{padding:14px 16px}
+.panel .stem .cell,.panel .options button{border:2px solid #222;border-radius:0}.panel .cell.ask{border:2px dotted #222;color:#222;font-size:32px}
+.panel .wall .cell{border:0}.panel .wall .cell.ask{border:2px dotted #222;background:#fff}
+.panel.nv{background:#ebebeb}.panel.nnat{background:#fff;box-shadow:0 1px 6px #0003}
+.opt button{display:block;margin-bottom:4px}.opt{text-align:center;font-weight:700;font-size:20px}.arrows{position:absolute;left:18px;right:18px;bottom:16px;display:flex;justify-content:space-between;pointer-events:none}.arrows button{pointer-events:auto}.nnat .arrows{justify-content:flex-end;gap:8px}
+.arrows button{border:0;background:none;padding:4px;color:#8f8f8f;line-height:0}.nnat .arrows button{background:#555;color:#fff;border-radius:4px;padding:6px 12px}.arrows svg{width:64px;height:44px}.nnat .arrows svg{width:26px;height:24px}
+.big-art{width:465px;border:2px solid #222;background:#fff;display:block}
+@keyframes flash{50%{background:#bbb}}.options button.flash{background:#d5d5d5;animation:flash .7s infinite}
+.nav{display:flex;justify-content:space-between;margin-top:18px}.say{min-height:54px;text-align:center;font-weight:700}
+.big{font-size:104px;line-height:1.2}.stickers{font-size:54px}.stickers .off{filter:grayscale(1);opacity:.3}
+table{border-collapse:collapse;background:#fff;width:100%;margin:14px 0}td,th{text-align:left;padding:10px 14px;border-bottom:1px solid #0002}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}
+/* what to do next */
+.arrows button.ready{color:#12805c}.nnat .arrows button.ready{background:#12805c;color:#fff}
+.hand{position:absolute;right:12px;bottom:56px;font-size:44px;line-height:1}
+.now{border-radius:16px;box-shadow:0 0 0 4px var(--glow)}
+@media(prefers-reduced-motion:no-preference){
+.arrows button.ready{animation:blink 1s infinite}@keyframes blink{50%{opacity:.25;transform:scale(1.18)}}
+.hand{animation:bob .8s infinite}@keyframes bob{50%{transform:translateY(-14px)}}
+.scene button.go:not(:disabled),.now{animation:pulse 1.3s infinite}@keyframes pulse{50%{transform:scale(1.05)}}
+.wave button{animation:hop 2.4s infinite}.wave .opt:nth-child(2) button{animation-delay:.15s}.wave .opt:nth-child(3) button{animation-delay:.3s}.wave .opt:nth-child(4) button{animation-delay:.45s}.wave .opt:nth-child(5) button{animation-delay:.6s}@keyframes hop{0%,20%,100%{transform:none}10%{transform:translateY(-10px)}}
+.options button[aria-pressed=true]{animation:pick .25s}@keyframes pick{50%{transform:scale(1.1)}}
+.enter .work{animation:enter .3s}@keyframes enter{from{opacity:0;transform:translateX(40px)}}
+.big{animation:pop .5s}@keyframes pop{from{transform:scale(.3)}}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="half"><stop offset=".5" style="stop-color:var(--a)"/><stop offset=".5" stop-color="#fff"/></linearGradient>
+<linearGradient id="duo"><stop offset=".5" style="stop-color:var(--a)"/><stop offset=".5" style="stop-color:var(--b)"/></linearGradient>
+</defs></svg>
+<main id="app"></main>
+<script>
+'use strict';
+const DATA = "__DATA__";
+const T = DATA.theme, SAVE = 'hicap-' + DATA.id, app = document.getElementById('app');
+const BAND = g => (g <= 2 ? '1-2' : g <= 5 ? '3-5' : '6-7');
+const LABEL = { pattern: 'Complete the pattern', matrix: 'Fill the 3×3 grid', analogy: 'Shape analogies (2×2)', series: 'What comes next (2×3)', combine: 'Combine shapes' };
+
+/*DRAW*/const options = (p, chosen, flash) => `<div class="options ${chosen == null && (s.phase === 'sample' || s.i === 0) ? 'wave' : ''}">${p.options.map((o, i) => `<div class="opt"><button class="${flash === i ? 'flash' : ''}" data-do="choose" data-v="${i}" aria-label="Choice ${i + 1}" aria-pressed="${chosen === i}">${pic(o, p)}</button>${set().look === 'nv' ? i + 1 : ''}</div>`).join('')}</div>`;
+const arrow = flip => `<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M3 13H34V3L61 22L34 41V31H3Z" fill="currentColor" stroke="#0005" ${flip ? 'transform="matrix(-1 0 0 1 64 0)"' : ''}/></svg>`;
+const panel = (bar, p, chosen, flash, arrows) => `<div class="panel ${set().look}"><div class="bar">${bar}</div><div class="work">${stem(p)}${options(p, chosen, flash)}</div><div class="arrows">${arrows}</div></div>`;
+
+/* ---------- state ---------- */
+const fresh = () => ({ phase: 'start', grade: null, hero: null, i: 0, answers: [], times: [], landed: [], left: 0, sample: 0, redo: [], solved: false, say: '', timeUp: false });
+let s = fresh();
+const saved = localStorage.getItem(SAVE);
+let resume = saved ? JSON.parse(saved) : null;
+const save = () => localStorage.setItem(SAVE, JSON.stringify(s));
+const set = () => DATA.bands[BAND(s.grade)];
+const total = () => set().puzzles.length;
+const legs = () => Math.ceil(total() / 10);
+const right = i => s.answers[i] === set().puzzles[i].correct;
+const blanks = () => set().puzzles.flatMap((_, i) => (s.answers[i] == null ? [i] : []));
+const missed = () => set().puzzles.flatMap((_, i) => (right(i) ? [] : [i]));
+const hero = () => T.heroes[s.hero][0];
+const stickers = n => `<div class="stickers">${T.stops.slice(0, legs()).map((x, i) => `<span class="${i < n ? '' : 'off'}">${x[0]}</span>`).join(' ')}</div>`;
+
+/* ---------- screens ---------- */
+const SCREENS = {
+  start: () => `<div class="big">${T.ride}</div><h1>${T.title}</h1><p>${T.intro}</p>
+    ${resume ? '<div class="row"><button class="go" data-do="resume">Keep going where I stopped</button></div>' : ''}
+    <h2>Pick your explorer</h2><div class="row pick ${s.hero === null ? 'now' : ''}">${T.heroes.map((h, i) => `<button class="hero" data-do="hero" data-v="${i}" aria-pressed="${s.hero === i}">${h[0]}<small>${h[1]}</small></button>`).join('')}</div>
+    <h2>What grade are you in?</h2><div class="row pick ${s.hero !== null && !s.grade ? 'now' : ''}">${[1, 2, 3, 4, 5, 6, 7].map(g => `<button data-do="grade" data-v="${g}" aria-pressed="${s.grade === g}">${g}</button>`).join('')}</div>
+    <div class="row"><button class="go" data-do="samples" ${s.hero === null || !s.grade ? 'disabled' : ''}>Start</button></div>`,
+  sample: () => { const p = set().samples[s.sample]; return `<div class="top"><span>Practice ${s.sample + 1} of 3: which picture belongs where the question mark is?</span><span>${hero()}</span></div>
+    ${panel('ABC'[s.sample], p, s.pickNow, s.pickNow != null && !s.solved ? p.correct : null, `<span></span>${s.solved ? '<span class="hand" aria-hidden="true">👇</span>' : ''}<button class="${s.solved ? 'ready' : ''}" data-do="sampleNext" aria-label="Next" ${s.solved ? '' : 'disabled'}>${arrow()}</button>`)}<div class="say" role="status">${s.say || 'Click the picture that fits.'}</div>`; },
+  ready: () => `<div class="big">${hero()}</div><h1>Ready for takeoff!</h1><p>There are ${total()} puzzles and ${set().minutes} minutes. They start easy and get trickier.</p><p>Pick a picture, then click the blinking arrow. Stuck? Make your best guess, or go on and come back later.</p><div class="row"><button class="go" data-do="begin">Let's go!</button></div>`,
+  test: () => { const p = set().puzzles[s.i], n = total(); return `<div class="top"><span>Question ${s.i + 1} of ${n}</span><span id="clock"></span></div>
+    <div class="track">${T.stops.slice(0, legs()).map((x, k) => `<span class="${s.landed.includes(k) ? '' : 'off'}" style="left:${Math.min(100, (k + 1) * 1000 / n)}%">${x[0]}</span>`).join('')}<span class="ride" style="left:${100 * s.i / n}%">${T.ride}</span></div>
+    ${panel(s.i + 1, p, s.answers[s.i], null, `<button data-do="back" aria-label="Back" ${s.i ? '' : 'disabled'}>${arrow(true)}</button>${s.i === 0 && s.answers[0] != null ? '<span class="hand" aria-hidden="true">👇</span>' : ''}<button class="${s.answers[s.i] != null ? 'ready' : ''}" data-do="next" aria-label="Next">${arrow()}</button>`)}`; },
+  stop: () => { const k = s.landed.length - 1, x = T.stops[k]; return `<div class="big">${x[0]}</div><h1>You reached ${x[1]}!</h1><p>You earned a sticker. The clock is paused, so stretch and take a breath.</p><p><b>Did you know?</b> ${x[2]}</p>${stickers(k + 1)}<div class="row"><button class="go" data-do="go">Keep going ${T.ride}</button></div>`; },
+  review: () => `<div class="big">${hero()}</div><h1>You reached the end!</h1><p>You skipped these puzzles. Want another try?</p><div class="row pick">${blanks().map(i => `<button data-do="jump" data-v="${i}">${i + 1}</button>`).join('')}</div><div class="row"><button class="go" data-do="finish">I'm finished</button></div>`,
+  finish: () => { const n = total() - missed().length; return `<div class="big">${hero()}🏆</div><h1>${s.timeUp ? "Time's up. " : ''}Mission complete!</h1>${stickers(legs())}<p>You solved <b>${n}</b> puzzle${n === 1 ? '' : 's'}!</p><p>${T.stops[legs() - 1][2]}</p>
+    <div class="row">${missed().length ? '<button class="go" data-do="replay">Try the tricky ones again</button>' : ''}</div><div><button class="link" data-do="parent">For parents</button><button class="link" data-do="restart">Start over</button></div>`; },
+  replay: () => { const p = set().puzzles[s.redo[0]]; return `<div class="top"><span>Tricky puzzles left: ${s.redo.length}</span><span>${hero()}</span></div>
+    <div class="work">${stem(p)}${options(p, s.pickNow)}<div class="say" role="status">${s.say || 'Hint: ' + p.hint}</div></div>
+    <div class="nav"><button data-do="done">Stop here</button><button class="go" data-do="replayNext" ${s.solved ? '' : 'disabled'}>Next →</button></div>`; },
+  parent: () => { const ps = set().puzzles; const rows = Object.keys(LABEL).map(t => { const ids = ps.flatMap((p, i) => (p.type === t ? [i] : [])); const sec = ids.reduce((a, i) => a + (s.times[i] || 0), 0) / ids.length;
+      return `<tr><td>${LABEL[t]}</td><td>${ids.filter(right).length} of ${ids.length}</td><td>${ids.filter(i => s.answers[i] == null).length}</td><td>${Math.round(sec)} s</td></tr>`; }).join('');
+    return `<h2>Results for grade ${s.grade}</h2><p>Correct on the first pass: <b>${ps.length - missed().length} of ${ps.length}</b>. Time left: ${Math.ceil(s.left / 60)} min.</p>
+    <table><tr><th>Puzzle type</th><th>Correct</th><th>Blank</th><th>Average time</th></tr>${rows}</table>
+    <p>This score cannot be turned into a percentile: the real test compares a child with others of the same age or grade.</p><p>These are original practice puzzles, not questions from the real test, and are not connected with the school district or any test publisher.</p>
+    <div class="row"><button class="go" data-do="done">Back</button></div>`; },
+};
+const PLAIN = ['sample', 'test', 'replay', 'parent'];
+
+function clock() {
+  const el = document.getElementById('clock');
+  if (!el) return;
+  const left = Math.ceil(s.left);
+  el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  el.style.setProperty('--p', `${100 * s.left / (set().minutes * 60)}%`);
+  el.classList.toggle('low', left <= 300);
+}
+// Slides in a new question and moves the ride from its last spot; a redraw of the same question stays still.
+let shown = null;
+function animate() {
+  const now = { phase: s.phase, i: s.phase === 'sample' ? s.sample : s.phase === 'replay' ? s.redo[0] : s.i }, was = shown;
+  shown = now;
+  if (was && was.phase === now.phase && was.i === now.i) return;
+  app.classList.add('enter');
+  const ride = app.querySelector('.ride');
+  if (ride && was && was.i !== now.i && !matchMedia('(prefers-reduced-motion: reduce)').matches) ride.animate([{ left: `${100 * was.i / total()}%` }, { left: ride.style.left }], { duration: 700, easing: 'ease-in-out' });
+}
+function draw() {
+  app.className = PLAIN.includes(s.phase) ? '' : 'scene';
+  const nnat = s.grade && set().look === 'nnat', css = document.documentElement.style;
+  css.setProperty('--a', nnat ? '#3b7ddd' : '#2fb5a5'); css.setProperty('--b', nnat ? '#ffd23f' : '#f7e463');
+  app.innerHTML = SCREENS[s.phase]();
+  clock();
+  animate();
+  if (s.phase !== 'start') save();
+}
+const show = phase => { s.phase = phase; s.say = ''; s.solved = false; s.pickNow = null; };
+
+function advance() {
+  const last = s.i === total() - 1, leg = Math.floor(s.i / 10);
+  if (last) return blanks().length ? show('review') : show('finish');
+  const land = s.i % 10 === 9 && !s.landed.includes(leg);
+  s.i++;
+  if (land) { s.landed.push(leg); if (T.breaks) show('stop'); }
+}
+function tryAnswer(p, v) {
+  if (s.solved) return;
+  s.pickNow = v; s.solved = v === p.correct;
+  s.say = s.solved ? 'Yes! ' + p.why : 'Not quite. ' + p.hint + (s.phase === 'sample' ? ' Now click the one that flashes.' : '');
+}
+
+const ACTIONS = {
+  resume: () => { s = resume; resume = null; },
+  hero: v => { s.hero = v; }, grade: v => { s.grade = v; },
+  samples: () => { resume = null; show('sample'); },
+  sampleNext: () => { if (s.sample === 2) show('ready'); else { s.sample++; show('sample'); } },
+  begin: () => { s.left = set().minutes * 60; show('test'); },
+  choose: v => { if (s.phase === 'test') s.answers[s.i] = v; else tryAnswer(s.phase === 'sample' ? set().samples[s.sample] : set().puzzles[s.redo[0]], v); },
+  back: () => { s.i--; }, next: advance, 
+  go: () => show('test'), jump: v => { s.i = v; show('test'); }, finish: () => show('finish'),
+  replay: () => { s.redo = missed(); show('replay'); },
+  replayNext: () => { s.redo.shift(); show(s.redo.length ? 'replay' : 'finish'); },
+  parent: () => show('parent'), done: () => show('finish'),
+  restart: () => { localStorage.removeItem(SAVE); s = fresh(); },
+};
+app.addEventListener('click', e => {
+  const b = e.target.closest('button[data-do]');
+  if (!b || b.disabled) return;
+  ACTIONS[b.dataset.do](b.dataset.v === undefined ? undefined : Number(b.dataset.v));
+  draw();
+});
+
+// Screens are laid out for 980x700 and scaled to fill the window.
+const fit = () => document.documentElement.style.setProperty('--zoom', Math.min(innerWidth / 980, innerHeight / 700));
+addEventListener('resize', fit);
+fit();
+
+let last = Date.now();
+setInterval(() => {
+  const now = Date.now(), sec = Math.min(2, (now - last) / 1000); // a sleeping laptop does not use up test time
+  last = now;
+  if (s.phase !== 'test') return;
+  s.left = Math.max(0, s.left - sec);
+  s.times[s.i] = (s.times[s.i] || 0) + sec;
+  if (s.left === 0) { s.timeUp = true; show('finish'); draw(); } else { clock(); save(); }
+}, 1000);
+draw();
+</script>
+</body>
+</html>

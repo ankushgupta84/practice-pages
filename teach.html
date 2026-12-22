@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--zoom:1;/*THEME*/;--c0:#2a69c9;--c1:#b85400;--c2:#8650d6;--c3:#c22f7c;--c4:#0c7583;--yes:#4fae83;--no:#ee8573}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:20px/1.4 ui-rounded,Nunito,Quicksand,Ubuntu,"Trebuchet MS",sans-serif}
+main{width:980px;max-width:100%;margin:auto;padding:14px 24px;zoom:var(--zoom);height:calc(100vh/var(--zoom));display:flex;flex-direction:column;gap:12px}
+main.calm{align-items:center;justify-content:center;text-align:center}
+h1{font-size:44px;line-height:1.15;margin:0}p{margin:0;max-width:60ch}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.go,.soft{border-radius:999px;padding:12px 30px;font-weight:700;transition:transform .25s,box-shadow .25s}
+.go{background:var(--accent);color:#fff;box-shadow:0 8px 20px -8px var(--accent)}.soft{background:#ffffffc4}
+.watch{border:3px solid var(--accent);color:var(--accent);background:#fff;padding:8px 22px}
+.go:hover:not(:disabled),.soft:hover{transform:translateY(-2px)}.go:disabled{opacity:.35;cursor:default;box-shadow:none}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
+.grade{width:62px;height:62px;border-radius:50%;background:#ffffffc4;font-weight:700;font-size:24px;transition:.25s}.grade[aria-pressed=true]{background:var(--accent);color:#fff;transform:scale(1.12)}
+.badge{font-size:84px;line-height:1.1}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:22px;height:38px}
+.top .pill:first-child{background:var(--accent);color:#fff}.pill{background:#ffffffd0;border-radius:999px;padding:3px 18px;font-variant-numeric:tabular-nums}.pill b{color:#26744f}.pill i{font-style:normal;color:#b54835;margin-left:14px}
+.steps{display:flex;gap:4px;height:8px}.steps span{flex:1;border-radius:4px;background:#ffffffb0;transition:background .5s}.steps .yes{background:var(--yes)}.steps .no{background:var(--no)}.steps .here{box-shadow:0 0 0 2px var(--accent)}
+.card{border:5px solid color-mix(in srgb,var(--a) 55%,#fff);flex:1;min-height:0;background:#fffffff0;border-radius:30px;box-shadow:0 18px 50px -24px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.stem{display:grid;gap:9px}.cell{position:relative;background:#fff;border:2px solid #0000001c;border-radius:16px;display:grid;place-items:center;aspect-ratio:1;transition:box-shadow .35s,background .35s,opacity .35s}
+.cell.ask{border:3px dashed var(--accent);font-size:40px;font-weight:700;color:var(--accent)}.cell.ask.filled{border-style:solid;border-color:var(--yes)}
+.cell.lit{box-shadow:0 0 0 4px var(--accent);background:color-mix(in srgb,var(--b) 30%,#fff)}.cell.bad{border-color:var(--no);box-shadow:0 0 0 4px var(--no)}
+.stem.wall{gap:0;background:#fff;border:3px solid #0000001c;border-radius:20px;overflow:hidden}.wall .cell{border:0;border-radius:12px;background:none}.wall .cell.ask{outline:3px dashed var(--accent);outline-offset:-4px}.wall .cell.ask.filled{outline:0}
+.big-art{width:465px;border-radius:20px;box-shadow:0 0 0 3px #0000001c;background:#fff;display:block}.big-art :is(rect,ellipse,polygon){stroke:var(--ink)}.big-art text{fill:var(--accent)}
+.piece{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%}.piece>*{min-width:0}svg.pic{width:100%;height:100%;display:block}
+.piece .off{box-shadow:inset 0 0 0 4px var(--no);border-radius:12px}
+.options{display:flex;gap:16px}.options button{position:relative;width:120px;height:120px;padding:8px;background:#fff;border:3px solid #0000001c;border-radius:20px;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.5,.5,1),border-color .3s,opacity .4s,box-shadow .3s}
+.options button:nth-child(1){border-color:var(--c0);box-shadow:0 5px 0 -1px var(--c0)}.options button:nth-child(2){border-color:var(--c1);box-shadow:0 5px 0 -1px var(--c1)}.options button:nth-child(3){border-color:var(--c2);box-shadow:0 5px 0 -1px var(--c2)}.options button:nth-child(4){border-color:var(--c3);box-shadow:0 5px 0 -1px var(--c3)}.options button:nth-child(5){border-color:var(--c4);box-shadow:0 5px 0 -1px var(--c4)}
+.options button>*{outline:0!important}.options button>svg:not(.pic){border-radius:8px;box-shadow:0 0 0 2px #0002}
+.options button:not(:disabled):hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 12px 22px -14px #0007}
+.options button:disabled{cursor:default}.options .dim{opacity:.4}.options button.yes{border-color:var(--yes);box-shadow:0 0 0 4px var(--yes)}.options button.no{border-color:var(--no);box-shadow:0 0 0 4px var(--no)}
+.mark{position:absolute;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;display:grid;place-items:center;font-size:20px}.yes>.mark{background:#26744f}.no>.mark{background:#b54835}
+.foot{display:flex;align-items:center;gap:14px;height:66px}.say{flex:1;text-align:center;font-weight:700;font-size:22px;line-height:1.25}
+.arrow{color:var(--accent);line-height:0;padding:6px}.arrow svg{width:64px;height:44px}.arrow:disabled{opacity:.2;cursor:default}.arrow.ready{color:#26744f}
+#air{position:fixed;inset:0;pointer-events:none;overflow:hidden}.ghost{position:fixed;transform-origin:0 0}.ghost>.layer{position:absolute;inset:0}.ghost.paper{background:#fff;border-radius:16px;box-shadow:0 14px 34px -14px #0008}
+.dot{position:fixed;border-radius:50%}
+.nums{display:flex;gap:18px}.nums div{background:#ffffffc4;border-radius:24px;padding:10px 30px;min-width:150px;font-weight:700}.nums strong{display:block;font-size:42px;line-height:1.15}
+.bars{display:grid;grid-template-columns:auto 330px auto;gap:7px 16px;align-items:center;text-align:left;font-size:18px}.bar{height:14px;border-radius:7px;background:#ffffffc4;overflow:hidden}.bar span{display:block;height:100%;border-radius:7px;background:var(--yes)}
+.tiles{display:grid;grid-template-columns:repeat(20,1fr);gap:6px}.tiles button{width:40px;height:36px;border-radius:12px;color:#fff;font-weight:700;font-size:16px;background:#26744f}.tiles .no{background:#b54835}.tiles .fixed{background:#8a6d1f}
+/* Motion is the lesson here, so it plays even when the desktop has animations turned off. */
+.arrow.ready{animation:blink 1.3s ease-in-out infinite}@keyframes blink{50%{opacity:.35;transform:scale(1.16)}}
+.enter .card>*{animation:enter .55s cubic-bezier(.2,.8,.3,1) both}.enter .options{animation-delay:.12s!important}@keyframes enter{from{opacity:0;transform:translateY(22px)}}
+.calm>*{animation:enter .6s cubic-bezier(.2,.8,.3,1) both}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="half"><stop offset=".5" style="stop-color:var(--a)"/><stop offset=".5" stop-color="#fff"/></linearGradient>
+<linearGradient id="duo"><stop offset=".5" style="stop-color:var(--a)"/><stop offset=".5" style="stop-color:var(--b)"/></linearGradient>
+</defs></svg>
+<main id="app"></main>
+<div id="air" aria-hidden="true"></div>
+<script>
+'use strict';
+const DATA = "__DATA__";
+const T = DATA.theme, SAVE = 'hicap-teach-' + DATA.id, app = document.getElementById('app'), air = document.getElementById('air');
+const BAND = g => (g <= 2 ? '1-2' : g <= 5 ? '3-5' : '6-7');
+const LABEL = { pattern: 'Finish the picture', analogy: 'Make the same change', series: 'What comes next', matrix: 'Fill the grid', combine: 'Put together' };
+
+/*DRAW*/
+/* ---------- geometry of the large pictures (from design.js) ---------- */
+const W = 300, H = 200, PW = 100, PH = 70;
+/*GEOMETRY*/
+/* ---------- state ---------- */
+// answers: first try for each puzzle. done: explanations fully watched. again: the round on missed puzzles.
+const fresh = grade => ({ phase: 'start', grade, i: 0, answers: [], done: [], times: [], elapsed: 0, again: null, extra: 0, fixed: [], look: null });
+const stored = localStorage.getItem(SAVE);
+let resume = stored ? JSON.parse(stored) : null;
+const knownGrade = Object.keys(localStorage).filter(k => k.startsWith('hicap-')).map(k => JSON.parse(localStorage.getItem(k)).grade).find(Boolean) || null;
+let s = fresh(knownGrade);
+const save = () => localStorage.setItem(SAVE, JSON.stringify(s));
+const puzzles = () => DATA.bands[BAND(s.grade)].puzzles;
+const isRight = i => s.answers[i] === puzzles()[i].correct;
+const count = ok => s.answers.filter((_, i) => isRight(i) === ok).length;
+const toFix = () => puzzles().flatMap((_, i) => (isRight(i) || s.fixed.includes(i) ? [] : [i]));
+const time = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
+// The puzzle on screen, whichever round it belongs to.
+function current() {
+  if (s.phase === 'play') return { id: s.i, chosen: s.answers[s.i] ?? null, done: !!s.done[s.i] };
+  if (s.phase === 'again') { const { ids, at, picks, done } = s.again; return { id: ids[at], chosen: picks[at] ?? null, done: !!done[at] }; }
+  if (s.phase === 'look') return { id: s.look, chosen: s.answers[s.look], done: true };
+  return null;
+}
+
+/* ---------- screens ---------- */
+const arrowIcon = flip => `<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M5 14H34V5L59 22L34 39V30H5Z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round" ${flip ? 'transform="matrix(-1 0 0 1 64 0)"' : ''}/></svg>`;
+
+function optionsHtml(p, chosen) {
+  return `<div class="options">${p.options.map((o, i) => {
+    const mark = chosen === null ? '' : i === p.correct ? 'yes' : i === chosen ? 'no' : 'dim';
+    const badge = mark === 'yes' ? '<span class="mark">✓</span>' : mark === 'no' ? '<span class="mark">✗</span>' : '';
+    return `<button class="${mark}" data-do="choose" data-v="${i}" aria-label="Choice ${i + 1}" ${chosen === null ? '' : 'disabled'}>${pic(o, p)}${badge}</button>`;
+  }).join('')}</div>`;
+}
+
+function puzzleScreen() {
+  const { id, chosen, done } = current(), p = puzzles()[id], n = puzzles().length;
+  const title = s.phase === 'again' ? `Try again ${s.again.at + 1} of ${s.again.ids.length}` : `Puzzle ${id + 1} of ${n}`;
+  const mark = i => (s.answers[i] == null ? '' : isRight(i) ? 'yes' : 'no');
+  return `<div class="top"><span class="pill">${title}</span><span class="pill" aria-label="${count(true)} right, ${count(false)} wrong"><b>✓ ${count(true)}</b><i>✗ ${count(false)}</i></span><span class="pill" id="clock"></span></div>
+    <div class="steps">${puzzles().map((_, i) => `<span class="${mark(i)} ${i === id ? 'here' : ''}"></span>`).join('')}</div>
+    <div class="card">${stem(p)}${optionsHtml(p, chosen)}</div>
+    <div class="foot"><button class="arrow" data-do="back" aria-label="Back" ${(s.phase === 'play' && s.i) || s.phase === 'look' ? '' : 'disabled'}>${arrowIcon(true)}</button>
+      <div class="say" role="status">${chosen === null ? 'Which picture fits?' : ''}</div>
+      ${done ? '<button class="soft watch" data-do="watch">↻ Watch again</button>' : ''}
+      ${s.phase === 'look' ? '' : `<button class="arrow ${done ? 'ready' : ''}" data-do="next" aria-label="Next" ${done ? '' : 'disabled'}>${arrowIcon()}</button>`}</div>`;
+}
+
+function statsScreen() {
+  const ps = puzzles(), right = count(true), left = toFix(), n = left.length;
+  const message = !count(false) ? 'Every single one right. Wow!' : !n ? 'You fixed every puzzle you missed. Great work!'
+    : s.fixed.length ? `You fixed ${s.fixed.length}! Let's practice the last ${n === 1 ? 'one' : n} again.` : `Good work! Let's practice the ${n === 1 ? 'one' : n} you missed. That's how you get better.`;
+  return `<h1>All done!</h1>
+    <div class="nums"><div><strong>${right}</strong>right</div><div><strong>${count(false)}</strong>wrong</div><div><strong>${time(s.elapsed)}</strong>total time</div><div><strong>${Math.round(s.times.reduce((a, b) => a + (b || 0), 0) / ps.length)} s</strong>to answer each</div></div>
+    <div class="bars">${Object.keys(LABEL).map(t => { const ids = ps.flatMap((p, i) => (p.type === t ? [i] : [])), ok = ids.filter(isRight).length; return `<span>${LABEL[t]}</span><div class="bar"><span style="width:${100 * ok / ids.length}%"></span></div><b>${ok} of ${ids.length}</b>`; }).join('')}</div>
+    <p style="font-size:17px">Click a number to see that puzzle again.</p>
+    <div class="tiles">${ps.map((_, i) => `<button data-do="look" data-v="${i}" class="${isRight(i) ? '' : s.fixed.includes(i) ? 'fixed' : 'no'}" aria-label="Puzzle ${i + 1}, ${isRight(i) ? 'right' : s.fixed.includes(i) ? 'fixed' : 'wrong'}">${i + 1}${isRight(i) ? '' : s.fixed.includes(i) ? '↻' : '✗'}</button>`).join('')}</div>
+    <p><b>${message}</b></p>
+    <div class="row">${n ? `<button class="go" data-do="again">Practice ${n === 1 ? 'it' : 'these'} again</button>` : ''}<button class="soft" data-do="restart">Start over</button></div>`;
+}
+
+const SCREENS = {
+  start: () => `<div class="badge">${T.ride}</div><h1>${T.title}</h1><p>Pick the picture that fits. Then watch why it works.</p>
+    ${resume ? '<button class="go" data-do="resume">Keep going where I stopped</button>' : ''}
+    <p><b>What grade are you in?</b></p><div class="row">${[1, 2, 3, 4, 5, 6, 7].map(g => `<button class="grade" data-do="grade" data-v="${g}" aria-pressed="${s.grade === g}">${g}</button>`).join('')}</div>
+    <button class="${resume ? 'soft' : 'go'}" data-do="begin" ${s.grade ? '' : 'disabled'}>${resume ? 'Start from the beginning' : 'Start'}</button>`,
+  play: puzzleScreen, again: puzzleScreen, look: puzzleScreen, stats: statsScreen,
+};
+
+function clock() {
+  const el = document.getElementById('clock');
+  if (el) el.textContent = `⏱ ${time(s.phase === 'again' ? s.extra : s.elapsed)}`;
+}
+
+/* ---------- explaining ---------- */
+let PACE = 1, speed = 1, runId = 0;
+const STOP = Symbol('screen changed');
+const SOFT = 'cubic-bezier(.45,.05,.25,1)', LAND = 'cubic-bezier(.3,1.35,.5,1)';
+const ATTRS = ['shape', 'count', 'size', 'rot', 'fill', 'inner'];
+const WORD = { shape: 'shape', count: 'number', size: 'size', rot: 'direction', fill: 'color', inner: 'mark inside' };
+const SHAPE = { circle: 'a circle', square: 'a square', diamond: 'a diamond', triangle: 'a triangle', hexagon: 'a hexagon', pentagon: 'a pentagon', star: 'a star', plus: 'a plus', trapezoid: 'a trapezoid', arrow: 'an arrow', flag: 'a flag', heart: 'a heart', semi: 'a half circle', ell: 'a corner', drop: 'a drop' };
+const list = w => (w.length < 2 ? w.join('') : `${w.slice(0, -1).join(', ')} and ${w.at(-1)}`);
+const turn = (a, b) => ((b - a + 540) % 360) - 180;
+const say = text => { document.querySelector('.say').textContent = text; };
+
+function changeText(a, from, to) {
+  if (a === 'shape') return `The shape becomes ${SHAPE[to.shape]}.`;
+  if (a === 'count') return to.count === 1 ? 'Now there is just 1.' : `Now there are ${to.count}.`;
+  if (a === 'size') return to.size > from.size ? 'It gets bigger.' : 'It gets smaller.';
+  if (a === 'fill') return 'The color changes.';
+  if (a === 'inner') return from.inner === 'none' ? 'A mark appears inside.' : to.inner === 'none' ? 'The mark inside goes away.' : 'The mark inside changes.';
+  const d = turn(from.rot, to.rot);
+  return Math.abs(d) === 180 ? 'It turns halfway around.' : `It makes a quarter turn ${d > 0 ? 'right' : 'left'}.`;
+}
+
+// The empty spot, and how to put a piece in it.
+function gapOf(p) {
+  const art = document.querySelector('.big-art');
+  if (!art) {
+    const el = document.querySelector('.cell.ask');
+    return { el, fill: (html, cls = '') => { el.innerHTML = html; el.className = `cell ask ${cls}`; }, clear: () => { el.textContent = '?'; el.className = 'cell ask'; } };
+  }
+  const hole = [...art.children].find(c => c.hasAttribute('stroke-dasharray')), { x, y } = p.stem.hole;
+  const drop = () => art.querySelectorAll('.put').forEach(n => n.remove());
+  const add = markup => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.classList.add('put'); g.innerHTML = markup; art.append(g); return g; };
+  return { el: hole, add, clear: drop, fill: o => { drop(); const a = art_(p, o); return add(`<svg x="${x}" y="${y}" width="${PW}" height="${PH}" viewBox="${a.box}">${a.shapes}</svg>`); } };
+}
+const art_ = (p, o) => art(p.stem.design, [o.x, o.y, PW, PH], o);
+
+function settle(p) { // the finished picture, with no motion
+  const gap = gapOf(p), answer = p.options[p.correct];
+  if (p.stem.design) gap.fill(answer); else gap.fill(pic(answer, p), 'filled');
+}
+
+const SUMMARY = {
+  pattern: p => (p.stem.design ? 'Every line and color carries on.' : 'The pictures repeat in the same order.'),
+  analogy: () => 'The bottom row makes the same change as the top row.',
+  series: () => 'The bottom row makes the same changes as the top row.',
+  matrix: p => { const clues = varying(p).map(a => WORD[a]); return `The ${list(clues)} ${clues.length > 1 ? 'all fit' : 'fits'}.`; },
+  combine: p => (cancels(p) ? 'Lines that are in both pictures disappear.' : 'Put the two pictures together.'),
+};
+const full = p => p.stem.cells.map(c => c || p.options[p.correct]);
+const varying = p => ATTRS.filter(a => new Set(full(p).map(c => c[a])).size > 1);
+const cancels = p => { const [a, b, c] = p.stem.cells; return a.some(l => b.includes(l) && !c.includes(l)); };
+
+function tools(run) {
+  const check = v => { if (run !== runId) throw STOP; return v; };
+  const wait = ms => new Promise(r => setTimeout(r, ms * PACE * speed)).then(check);
+  const tween = (el, frames, ms, easing = SOFT) => el.animate(frames, { duration: ms * PACE * speed, easing, fill: 'forwards' }).finished.then(check);
+  const pose = t => `translate(${t.x}px,${t.y}px) scale(${t.k})`;
+
+  function ghost(html, from, paper = true) {
+    const r = from.getBoundingClientRect(), el = document.createElement('div');
+    el.className = `ghost ${paper ? 'paper' : ''}`;
+    el.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    el.innerHTML = `<div class="layer">${html}</div>`;
+    el.home = r; el.at = { x: 0, y: 0, k: 1 };
+    air.append(el);
+    return el;
+  }
+  // Glides along a gentle arc, lifting a little on the way.
+  function glide(el, target, ms = 750) {
+    const r = target.getBoundingClientRect(), a = el.at, b = { x: r.left - el.home.left, y: r.top - el.home.top, k: r.width / el.home.width };
+    const k = Math.max(a.k, b.k) * 1.05, mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 0.12 * Math.hypot(b.x - a.x, b.y - a.y), k };
+    el.at = b;
+    return tween(el, [a, mid, b].map(t => ({ transform: pose(t) })), ms);
+  }
+  const fade = async (el, ms = 350) => { await tween(el, [{ opacity: 0 }], ms); el.remove(); };
+  const pop = (el, ms = 450) => tween(el, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], ms, LAND);
+  const wobble = el => tween(el, [0, -7, 6, -4, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), 550);
+
+  async function swap(el, html, ms = 380) {
+    await tween(el.firstElementChild, [{ opacity: 0, transform: 'scale(.88)' }], ms / 2);
+    el.innerHTML = html;
+    await tween(el.firstElementChild, [{ opacity: 0, transform: 'scale(.88)' }, { opacity: 1, transform: 'scale(1)' }], ms / 2);
+  }
+  // Changes one property of the picture in a ghost: turning and resizing are real motion, the rest cross-fades.
+  async function morph(el, from, to, a) {
+    const old = el.querySelector('.layer');
+    if (a === 'rot') {
+      await Promise.all([...old.querySelectorAll('g[transform^="rotate("]')].map(g => tween(g, [{ transform: `rotate(${from.rot}deg)` }, { transform: `rotate(${from.rot + turn(from.rot, to.rot)}deg)` }], 750)));
+    } else if (a === 'size') {
+      const k = [0, .45, .72, 1], g = old.querySelector('g[transform^="translate("]');
+      await tween(g, [{ transform: `scale(${k[from.size]})` }, { transform: `scale(${k[to.size]})` }], 700);
+    } else {
+      const next = document.createElement('div');
+      next.className = 'layer'; next.innerHTML = pic(to); el.append(next);
+      await Promise.all([tween(old, [{ opacity: 1 }, { opacity: 0 }], 600), tween(next, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], 600, LAND)]);
+    }
+    el.innerHTML = `<div class="layer">${pic(to)}</div>`;
+  }
+  function sparkle(target) {
+    const r = target.getBoundingClientRect();
+    for (let i = 0; i < 12; i++) {
+      const d = document.createElement('div'), a = i / 12 * 2 * Math.PI, far = r.width * (.75 + .2 * (i % 2)), size = r.width * (.05 + .03 * (i % 3));
+      d.className = 'dot';
+      d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;width:${size}px;height:${size}px;background:${['var(--b)', 'var(--a)', 'var(--yes)'][i % 3]}`;
+      air.append(d);
+      d.animate([{ transform: 'translate(0,0) scale(.3)', opacity: 1 }, { transform: `translate(${Math.cos(a) * far}px,${Math.sin(a) * far}px) scale(1)`, opacity: 0 }], { duration: 900 * PACE, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }).finished.then(() => d.remove());
+    }
+  }
+  const lift = i => document.querySelectorAll('.options button')[i].firstElementChild;
+  async function flyIn(p, i, gap) {
+    const g = ghost(pic(p.options[i], p), lift(i), !p.stem.design);
+    await glide(g, gap.el, 850);
+    return g;
+  }
+  return { check, wait, tween, ghost, glide, fade, pop, wobble, swap, morph, sparkle, flyIn };
+}
+
+const cellsOf = p => { const els = [...document.querySelectorAll('.stem .cell')], gap = document.querySelector('.cell.ask'); let k = 0, met = false; return p.stem.cells.map(c => { if (c) { if (els[k] === gap) k++; return els[k++]; } if (!met) met = true; return gap; }); };
+const lit = (els, on) => els.forEach(e => e.classList.toggle('lit', on));
+
+const EXPLAIN = {
+  async pattern(p, wrong, t) {
+    const gap = gapOf(p), answer = p.options[p.correct];
+    if (p.stem.design) return explainPicture(p, wrong, t, gap, answer);
+    if (wrong !== null) {
+      const g = await t.flyIn(p, wrong, gap), pick = p.options[wrong];
+      gap.fill(pic(pick, p)); g.remove();
+      [...gap.el.querySelectorAll('.piece > *')].forEach((c, i) => { if (JSON.stringify(pick[i]) !== JSON.stringify(answer[i])) c.classList.add('off'); });
+      say('Not quite. These parts break the pattern.');
+      await t.wait(1700);
+    }
+    say('Follow each row. The pictures repeat.');
+    gap.fill(pic(answer, p));
+    const parts = [...gap.el.querySelectorAll('.piece > *')], els = cellsOf(p), { w, cells } = p.stem;
+    parts.forEach(c => { c.style.opacity = 0; });
+    const first = cells.indexOf(null);
+    for (const row of [0, 1]) {
+      const y = Math.floor(first / w) + row;
+      for (let x = 0; x < w; x++) {
+        const hole = cells[y * w + x] === null, el = hole ? parts[row * 2 + x - first % w] : els[y * w + x];
+        t.tween(el, hole ? [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.25)', offset: .6 }, { opacity: 1, transform: 'scale(1)' }] : [{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 520).catch(e => { if (e !== STOP) throw e; });
+        await t.wait(hole ? 330 : 210);
+      }
+    }
+    await t.wait(400);
+  },
+
+  async rows(p, wrong, t) {
+    const gap = gapOf(p), els = cellsOf(p), cells = full(p), { w } = p.stem;
+    await showWrongCell(p, wrong, t, gap);
+    const step = async (i, hold) => {
+      const from = cells[i], to = cells[i + 1], target = els[i + 1], isGap = target === gap.el;
+      const g = t.ghost(pic(from), els[i]);
+      if (!isGap) target.style.opacity = .1;
+      await t.glide(g, target, 700);
+      let now = from;
+      for (const a of ATTRS.filter(a => from[a] !== to[a])) {
+        const next = { ...now, [a]: to[a] };
+        say(changeText(a, now, next));
+        await t.morph(g, now, next, a);
+        now = next;
+        await t.wait(350);
+      }
+      target.style.opacity = '';
+      if (isGap) gap.fill(pic(to), 'filled');
+      await t.wait(hold);
+      await t.fade(g, 250);
+    };
+    say('Watch the top row.');
+    await t.wait(600);
+    for (let x = 0; x < w - 1; x++) await step(x, 200);
+    say('Now the same change on the bottom.');
+    await t.wait(900);
+    await step(2 * w - 2, 100);
+  },
+
+  async matrix(p, wrong, t) {
+    const gap = gapOf(p), els = cellsOf(p), cells = full(p);
+    await showWrongCell(p, wrong, t, gap);
+    const row = y => [0, 1, 2].map(x => y * 3 + x), col = x => [0, 1, 2].map(y => y * 3 + x);
+    const only = (c, a) => pic({ shape: a === 'rot' ? 'arrow' : 'circle', fill: 'white', size: 3, rot: 0, inner: 'none', count: 1, [a]: c[a] });
+    for (const a of varying(p)) { // one clue at a time: every box shows just this property
+      const same = g => new Set(g.map(i => cells[i][a])).size === 1;
+      const byRow = [0, 1, 2].every(y => same(row(y))), byCol = [0, 1, 2].every(x => same(col(x)));
+      say(`Look only at the ${WORD[a]}. ${byRow ? 'It stays the same across each row.' : byCol ? 'It stays the same down each column.' : 'Each row has all three kinds.'}`);
+      gap.clear();
+      await Promise.all(els.slice(0, 8).map((e, i) => t.swap(e, only(cells[i], a), 500)));
+      for (const k of [0, 1, 2]) {
+        const group = byCol && !byRow ? col(k) : row(k), boxes = group.map(i => els[i]);
+        lit(boxes, true);
+        if (k === 2) { await t.wait(450); gap.fill(only(cells[8], a), 'lit'); await t.pop(gap.el.firstElementChild, 550); await t.wait(500); } else await t.wait(480);
+        lit(boxes, false);
+      }
+    }
+    say('Now put the clues together.');
+    gap.clear();
+    await Promise.all(els.slice(0, 8).map((e, i) => t.swap(e, pic(cells[i]), 500)));
+    const g = await t.flyIn(p, p.correct, gap);
+    gap.fill(pic(cells[8]), 'filled'); g.remove();
+  },
+
+  async combine(p, wrong, t) {
+    const gap = gapOf(p), els = cellsOf(p), cells = full(p), last = cells.length - 3, gone = cancels(p), answer = cells.at(-1);
+    const lines = (segs, style = () => '') => svg(`<g stroke-width="6">${segs.map(l => `<path data-l="${l}" d="${LINES[l]}" ${style(l)}/>`).join('')}</g>`);
+    if (wrong !== null) {
+      const pick = p.options[wrong], extra = pick.filter(l => !answer.includes(l)), missing = answer.filter(l => !pick.includes(l));
+      const g = await t.flyIn(p, wrong, gap);
+      gap.fill(lines([...pick, ...missing], l => (extra.includes(l) ? 'stroke="var(--no)"' : missing.includes(l) ? 'stroke="var(--no)" stroke-dasharray="1 9" stroke-width="5"' : '')), 'bad'); g.remove();
+      say(`Not quite. ${extra.length && missing.length ? 'Some lines are extra, and the dotted ones are missing.' : extra.length ? 'The colored lines should not be there.' : 'The dotted lines are missing.'}`);
+      await t.wait(2000);
+      gap.clear();
+    }
+    for (const at of [0, last]) {
+      const [a, b, c] = [0, 1, 2].map(k => cells[at + k]), target = els[at + 2], both = a.filter(l => b.includes(l));
+      say(at ? 'Now do the same here.' : 'Slide the first picture onto the second.');
+      const ga = t.ghost(lines(a), els[at]), gb = t.ghost(lines(b), els[at + 1], false);
+      if (at !== last) target.style.opacity = .1;
+      await Promise.all([t.glide(ga, target, 950), t.glide(gb, target, 950)]);
+      await t.wait(250);
+      if (gone && both.length) {
+        say('These lines are in both pictures, so they disappear.');
+        const shared = [ga, gb].flatMap(g => [...g.querySelectorAll('path')]).filter(n => both.includes(+n.dataset.l));
+        await Promise.all(shared.map(n => t.tween(n, [{ stroke: 'var(--no)', strokeWidth: 9 }], 450)));
+        await t.wait(350);
+        await Promise.all(shared.map(n => t.tween(n, [{ opacity: 0 }], 600)));
+      }
+      target.style.opacity = '';
+      if (at === last) gap.fill(pic(c, p), 'filled');
+      await t.wait(450);
+      await Promise.all([t.fade(ga, 300), t.fade(gb, 300)]);
+    }
+  },
+};
+EXPLAIN.analogy = EXPLAIN.series = EXPLAIN.rows;
+
+async function showWrongCell(p, wrong, t, gap) {
+  if (wrong === null) return;
+  const pick = p.options[wrong], answer = p.options[p.correct], g = await t.flyIn(p, wrong, gap);
+  gap.fill(pic(pick), 'bad'); g.remove();
+  say(`Not quite. Look at the ${list(ATTRS.filter(a => pick[a] !== answer[a]).map(a => WORD[a]))}.`);
+  await t.wobble(gap.el);
+  await t.wait(1300);
+  gap.clear();
+}
+
+async function explainPicture(p, wrong, t, gap, answer) {
+  const d = p.stem.design, { x, y } = p.stem.hole, around = [];
+  // Walk around the hole: the colour just outside, and the matching point just inside the piece.
+  for (let i = 1; i < PW; i++) around.push([x + i, y, i, 1, x + i, y - 1]);
+  for (let i = 1; i < PH; i++) around.push([x + PW, y + i, PW - 1, i, x + PW + 1, y + i]);
+  for (let i = PW - 1; i > 0; i--) around.push([x + i, y + PH, i, PH - 1, x + i, y + PH + 1]);
+  for (let i = PH - 1; i > 0; i--) around.push([x, y + i, 1, i, x - 1, y + i]);
+  const outside = around.map(q => colorAt(d, q[4], q[5]));
+  const meets = around.filter((_, i) => i && outside[i] !== outside[i - 1]);
+  const dots = (color, r = 5) => meets.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="#fff" stroke-width="2"/>`).join('');
+  if (wrong !== null) {
+    const g = await t.flyIn(p, wrong, gap);
+    gap.fill(p.options[wrong]); g.remove();
+    const off = around.filter((q, i) => pieceAt(d, p.options[wrong], q[2], q[3]) !== outside[i]);
+    const edge = gap.add(off.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.2" fill="var(--no)"/>`).join(''));
+    say("Not quite. The marked edges don't match.");
+    await t.tween(edge, [{ opacity: 0 }, { opacity: 1 }, { opacity: .35 }, { opacity: 1 }], 1300);
+    await t.wait(900);
+    gap.clear();
+  }
+  say('Look where the lines touch the gap.');
+  const marks = gap.add(dots('var(--accent)'));
+  await t.tween(marks, [{ opacity: 0 }, { opacity: 1 }], 500);
+  await t.wait(900);
+  say('This piece meets every one.');
+  const g = await t.flyIn(p, p.correct, gap);
+  gap.fill(answer); g.remove();
+  const joined = gap.add(dots('var(--yes)', 6));
+  await t.wait(800);
+  await t.tween(joined, [{ opacity: 1 }, { opacity: 0 }], 600);
+}
+
+function finishText(p, right) { return `${right ? 'Yes!' : "Here's why:"} ${SUMMARY[p.type](p)}`; }
+
+// Plays the explanation for the puzzle on screen, then lets him move on. After a miss it plays a second time,
+// showing only the reason; the arrow already works, so he can skip that one.
+let busy = false;
+async function explain(second = false) {
+  const run = ++runId, { id, chosen, done } = current(), p = puzzles()[id], right = chosen === p.correct, t = tools(run);
+  speed = right ? .9 : 1.1; // he needs less time when he already knew it
+  air.replaceChildren();
+  gapOf(p).clear();
+  busy = true;
+  try {
+    if (second) { say('Watch once more.'); await t.wait(1100); }
+    if (right && !done) { say(cheerWord(id)); t.sparkle(document.querySelector('.options .yes')); await t.wait(850); }
+    await EXPLAIN[p.type](p, right || second ? null : chosen, t);
+  } catch (e) {
+    if (e === STOP) return;
+    busy = false; markDone(); draw();
+    throw e; // he can still move on, and the fault shows in the console
+  }
+  markDone();
+  draw();
+  if (right || done) { busy = false; return; }
+  const here = runId;
+  await new Promise(r => setTimeout(r, 2200 * PACE)); // time to read the reason
+  if (here === runId) explain(true);
+}
+function markDone() {
+  if (s.phase === 'play') s.done[s.i] = true;
+  if (s.phase === 'again') s.again.done[s.again.at] = true;
+}
+
+/*CHEER*/
+const TOTAL = () => puzzles().length;
+
+/* ---------- running ---------- */
+let shown = '';
+function draw() {
+  runId++;
+  air.replaceChildren();
+  const now = current(), view = `${s.phase}${now ? now.id : ''}`;
+  app.className = `${now ? '' : 'calm'} ${view === shown ? '' : 'enter'}`;
+  shown = view;
+  usePalette(+DATA.id.slice(-1) + (now ? Math.floor(now.id / 5) : 0)); // new colors every 5 puzzles
+  app.innerHTML = SCREENS[s.phase]();
+  clock();
+  if (s.phase !== 'start') save();
+  if (!now || now.chosen === null) return;
+  const p = puzzles()[now.id];
+  if (now.done) { settle(p); say(finishText(p, now.chosen === p.correct)); } else explain();
+}
+
+const ACTIONS = {
+  grade: v => { s.grade = v; },
+  resume: () => { s = resume; resume = null; },
+  begin: () => { resume = null; s = { ...fresh(s.grade), phase: 'play' }; },
+  choose: v => {
+    if (s.phase === 'play') s.answers[s.i] = v;
+    else { const g = s.again; g.picks[g.at] = v; if (v === puzzles()[g.ids[g.at]].correct) s.fixed.push(g.ids[g.at]); }
+  },
+  next: () => {
+    if (s.phase === 'play') { if (s.i === puzzles().length - 1) s.phase = 'stats'; else s.i++; }
+    else if (s.again.at === s.again.ids.length - 1) { s.phase = 'stats'; s.again = null; } else s.again.at++;
+  },
+  back: () => { if (s.phase === 'look') s.phase = 'stats'; else s.i--; },
+  again: () => { s.extra = 0; s.again = { ids: toFix(), at: 0, picks: [], done: [] }; s.phase = 'again'; },
+  look: v => { s.look = v; s.phase = 'look'; },
+  restart: () => { localStorage.removeItem(SAVE); s = fresh(s.grade); },
+};
+app.addEventListener('click', e => {
+  const b = e.target.closest('button[data-do]');
+  if (!b || b.disabled) return;
+  if (b.dataset.do === 'watch') { explain(); return; }
+  const from = s.phase === 'play' ? s.i : null;
+  ACTIONS[b.dataset.do](b.dataset.v === undefined ? undefined : Number(b.dataset.v));
+  draw();
+  if (b.dataset.do === 'next') maybeCheer(from, TOTAL());
+});
+
+const fit = () => document.documentElement.style.setProperty('--zoom', Math.min(innerWidth / 980, innerHeight / 700));
+addEventListener('resize', () => { fit(); if (current()) draw(); });
+fit();
+
+// Counts up through puzzles and explanations, and never ends the session.
+let last = Date.now();
+setInterval(() => {
+  const now = Date.now(), sec = Math.min(2, (now - last) / 1000);
+  last = now;
+  if (cheering || (s.phase !== 'play' && s.phase !== 'again')) return;
+  if (s.phase === 'play') s.elapsed += sec; else s.extra += sec;
+  if (s.phase === 'play' && s.answers[s.i] == null) s.times[s.i] = (s.times[s.i] || 0) + sec;
+  clock(); save();
+}, 1000);
+draw();
+</script>
+</body>
+</html>
