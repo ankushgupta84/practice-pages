@@ -37,6 +37,7 @@ Seven pages modelled on the Naglieri nonverbal screeners. All puzzles are origin
 
 - `node school/build.js` writes missing pages; `--force` rebuilds all ten.
 - `node school/test.js` checks every question and recomputes every number sentence.
+- Each English page opens with one part of a mystery starring Wally Wafflepants and his goat Pickles; each part also works alone. Names are silly and invented on purpose.
 - Passages: `school/reading.js`. Math: `school/math.js`, pictures in `school/art.js`. Screen: `school/lesson.html`.
 
 ## Develop the shape pages

@@ -1,7 +1,7 @@
 // Third-grade math questions. Each maker returns { q, fig, right, wrong: [[value, why it is wrong], ...], steps: [[text, picture], ...], why }.
 'use strict';
 const A = require('./art');
-const NAMES = ['Maya', 'Leo', 'Zoe', 'Sam', 'Ana', 'Ravi', 'Ella', 'Omar', 'Kim', 'Ben', 'Nina', 'Luis'];
+const NAMES = ['Wally', 'Pickles', 'Zippy', 'Boomer', 'Lulu', 'Bongo', 'Fizzy', 'Noodle', 'Dizzy', 'Waffles', 'Bubbles', 'Snorkel']; // silly on purpose; several come from the reading stories
 const x = '×', d = '÷', m = '−';
 
 // L goes from 0 on the first page to 4 on the last; larger numbers come later. r: random helpers.
