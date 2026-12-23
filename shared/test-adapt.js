@@ -8,8 +8,9 @@ let seed = 7; const chance = () => { seed = (seed * 1103515245 + 12345) & 0x7fff
 const KIDS = { struggling: [.75, .45, .2], middle: [.93, .75, .5], strong: [.99, .95, .85] };
 
 const pages = { shapes: [], math: [] };
-for (let n = 2; n <= 7; n++) { const d = data(`practice-${n}.html`), own = d.bands['1-2'].puzzles; pages.shapes.push({ count: own.length, bank: [...own, ...d.extra].map((p, i) => ({ skill: p.type, level: p.d, retired: d.retired && i < own.length })) }); }
-for (let n = 1; n <= 5; n++) { const d = data(`math-${n}.html`); pages.math.push({ count: d.count, bank: d.questions }); }
+const last = kind => Math.max(...fs.readdirSync(path.join(__dirname, '..')).map(f => +(f.match(`^${kind}-(\\d+)\\.html$`) || [])[1] || 0));
+for (let n = 2; n <= last('practice'); n++) { const d = data(`practice-${n}.html`), own = d.bands['1-2'].puzzles; pages.shapes.push({ count: own.length, bank: [...own, ...d.extra].map((p, i) => ({ skill: p.type, level: p.d, retired: d.retired && i < own.length })) }); }
+for (let n = 1; n <= last('math'); n++) { const d = data(`math-${n}.html`); pages.math.push({ count: d.count, bank: d.questions }); }
 
 let sessions = 0;
 for (const [subject, start] of [['shapes', 1], ['math', 2]]) for (const [kid, odds] of Object.entries(KIDS)) {
@@ -47,7 +48,7 @@ for (const [subject, start] of [['shapes', 1], ['math', 2]]) for (const [kid, od
   const n = k => seq.filter(i => bank[i].skill === k).length; assert(n('data') > n('calc') + 1); console.log(`weak skill: ${n('data')} questions, strong skill: ${n('calc')}`);
 }
 // Stories: every way the scores can fall.
-for (let n = 1; n <= 5; n++) {
+for (let n = 1; n <= last('reading'); n++) {
   const d = data(`reading-${n}.html`), stories = d.passages.map(p => ({ skill: 'story', level: p.level }));
   d.passages.forEach((_, k) => assert.equal(d.questions.filter(q => q.passage === k).length, 5));
   for (let code = 0; code < 6 ** 4; code++) for (const start of [1, 2, 3]) {

@@ -182,6 +182,18 @@ function place(p, slot, clearly) {
   return !clearly ? p1 : clarify(p1, rng([...key(p1)].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7))); // its own random numbers, so the puzzles that follow stay the same
 }
 
+// A puzzle in its final form. `strict` pages leave out puzzles with marks too small to see, and any that clarify.js has made equal to one shown before.
+function fresh(r, type, d, pool, book, slot, { clearly, strict, noFine = strict }) {
+  for (;;) {
+    const p = make(r, type, d, pool, book.made);
+    if (noFine && tooFine(p)) continue;
+    const done = place(p, slot, clearly), id = type + key(done.stem);
+    if (strict && book.shown.has(id)) continue;
+    book.shown.add(id);
+    return done;
+  }
+}
+
 // Easy to hard, as in the real test: big pictures first, then small grids, then 3x3 grids and combining.
 const PHASES = [
   [0.3, ['pattern', 'analogy', 'pattern', 'matrix']],
@@ -189,16 +201,16 @@ const PHASES = [
   [1, ['matrix', 'combine', 'series', 'combine', 'analogy']],
 ];
 
-function buildSet(r, spec, pool, seen, clearly) {
+function buildSet(r, spec, pool, book, how) {
   const slots = [], puzzles = [], [lo, hi] = spec.levels;
   while (slots.length < spec.count) slots.push(...r.shuffle([0, 1, 2, 3, 4]));
   for (let i = 0; i < spec.count; i++) {
     const t = i / spec.count, order = PHASES.find(p => t < p[0])[1];
     let type = order[i % order.length];
     if (i && type === puzzles[i - 1].type) type = order[(i + 1) % order.length];
-    puzzles.push(place(make(r, type, lo + Math.floor(t * (hi - lo + 1)), pool, seen), slots[i], clearly));
+    puzzles.push(fresh(r, type, lo + Math.floor(t * (hi - lo + 1)), pool, book, slots[i], how));
   }
-  const samples = ['pattern', 'analogy', 'matrix'].map((t, i) => place(make(r, t, 1, pool, seen), [2, 0, 3][i], clearly));
+  const samples = ['pattern', 'analogy', 'matrix'].map((t, i) => fresh(r, t, 1, pool, book, [2, 0, 3][i], how));
   return { minutes: spec.minutes, look: spec.look, samples, puzzles };
 }
 
@@ -208,26 +220,23 @@ const BANDS = {
   '6-7': { count: 48, minutes: 30, look: 'nnat', levels: [1, 3] },
 };
 
-// `seen` carries puzzle ids between versions so nothing repeats.
+// `book` carries puzzle ids between versions so nothing repeats: { made, shown }, before and after clarify.js.
 // `clearly` replaces answers that look too much alike (see clarify.js).
-function buildVersion(seed, pool, seen, clearly = true) {
+// `strict` is for pages made after the first seven, which were published before those rules (see fresh).
+function buildVersion(seed, pool, book, clearly = true, strict = false) {
   const r = rng(seed);
-  return Object.fromEntries(Object.entries(BANDS).map(([band, spec]) => [band, buildSet(r, spec, pool, seen, clearly)]));
+  return Object.fromEntries(Object.entries(BANDS).map(([band, spec]) => [band, buildSet(r, spec, pool, book, { clearly, strict })]));
 }
 
 // More puzzles of every type at every level, for a page to choose from.
 const EXTRA = 8;
 // Marks inside shapes of changing size are too small to see well.
 const tooFine = p => !p.stem.design && ['matrix', 'analogy', 'series'].includes(p.type) && ['size', 'inner'].every(a => new Set(p.stem.cells.filter(Boolean).map(c => c[a])).size > 1);
-function buildExtra(seed, pool, seen) {
+function buildExtra(seed, pool, book, strict = false) {
   const r = rng(seed), out = [];
   for (const type of Object.keys(MAKERS)) for (const d of [1, 2, 3]) {
     const slots = [...r.shuffle([0, 1, 2, 3, 4]), ...r.shuffle([0, 1, 2, 3, 4])];
-    for (let k = 0; k < EXTRA; k++) {
-      let p = make(r, type, d, pool, seen);
-      while (tooFine(p)) p = make(r, type, d, pool, seen);
-      out.push(place(p, slots[k], true));
-    }
+    for (let k = 0; k < EXTRA; k++) out.push(fresh(r, type, d, pool, book, slots[k], { clearly: true, strict, noFine: true }));
   }
   return out;
 }

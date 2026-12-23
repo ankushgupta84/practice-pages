@@ -27,6 +27,10 @@
     return html.slice(0, at) + nextButton() + html.slice(at);
   };
   app.addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b) location.href = b.dataset.nav; });
+  // The last answer finishes the page, even if he goes home before the last arrow.
+  const noteLast = () => { if (s.phase === 'play' && s.answers.filter(v => v != null).length === TOTAL()) markFinished(DATA.id); };
+  app.addEventListener('click', noteLast);
   if (resume) ACTIONS.resume();
+  noteLast();
   draw();
 }

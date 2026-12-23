@@ -664,7 +664,8 @@ const HEROES = {
 const CAST = Object.keys(HEROES);
 const TICKLES = ['Boing!', 'Hee hee! That tickles!', 'Whoooaaa!', 'Oops, I lost a sock!', 'Do it again!', 'Wibble wobble!', 'My tummy went bloop!'];
 const YES = ['Yes, you got it!', 'Yes! Super duper pooper scooper!', 'Yes! Pickles and pancakes, you did it!', 'Yes! Bingo bongo!', 'Yes! Your brain is on fire!', 'Yes! High five with a noodle!', 'Yes! Wowza bowza!', 'Yes! Holy guacamole!'];
-const cheerWord = id => YES[(id * 3 + +DATA.id.slice(-1)) % YES.length];
+const pageNumber = () => +DATA.id.split('-')[1];
+const cheerWord = id => YES[(id * 3 + pageNumber()) % YES.length];
 const JOKES = {
   practice: [["Why can't you send a circle to the corner?", "It doesn't have one!"], ['What do you call a hexagon that ran away?', 'A hexa-GONE!'], ['How do you make a pattern laugh?', 'Tickle, skip, tickle, skip, tickle, skip!'], ["What is a duck's favorite shape?", 'A quack-tangle!'], ['How did the square win the race?', 'It cut every corner!'], ['Why was the puzzle piece dancing?', 'It finally fit in!'], ['Why did the arrow get a sore finger?', 'It was pointing all day!'], ['What did the star say after its bath?', 'Now I can really shine!']],
   math: [['Why did the number 10 need a nap?', 'It was tired of carrying the 1!'], ["What is a duck's favorite kind of math?", 'Quack-tions!'], ['What did the 2 say to the 4?', "You're twice the number I am!"], ['Why does everyone invite the plus sign?', 'It always adds to the fun!'], ['What do you call a triangle in a mud puddle?', 'A dirty-angle!'], ['Why did the clock get in trouble?', "It couldn't keep its hands still!"], ['Why is the ruler so bossy?', 'It thinks it rules!'], ['What did the zero say to the eight?', 'Nice belt!']],
@@ -769,7 +770,7 @@ function maybeCheer(from, total) {
   const line = end ? 'You finished!' : good ? "Hey, you're doing great!" : 'Nice hard work! My brain is sweaty too!';
   const detail = good ? `You got ${right} of the last ${n - first} right. Thumbs up!` : 'Tricky ones help you learn. Thumbs up for trying!';
   if (end) { cheer('all', line, detail, 'See my results'); return; }
-  const page = +DATA.id.slice(-1), turn = n / 10, jokes = JOKES[DATA.id.split('-')[0]];
+  const page = pageNumber(), turn = n / 10, jokes = JOKES[DATA.id.split('-')[0]];
   cheer(CAST[(page * 3 + turn) % 4], line, detail, 'Keep going', jokes[(page * 3 + turn) % jokes.length]);
 }
 
@@ -783,7 +784,7 @@ function draw() {
   const now = current(), view = `${s.phase}${now ? now.id : ''}`;
   app.className = `${now ? '' : 'calm'} ${view === shown ? '' : 'enter'}`;
   shown = view;
-  usePalette(+DATA.id.slice(-1) + (now ? Math.floor(now.id / 5) : 0)); // new colors every 5 puzzles
+  usePalette(pageNumber() + (now ? Math.floor(now.id / 5) : 0)); // new colors every 5 puzzles
   app.innerHTML = SCREENS[s.phase]();
   clock();
   if (s.phase !== 'start') save();
@@ -837,17 +838,20 @@ draw();
 </script>
 <script>
 'use strict';
-const SUBJECTS = {"practice":{"title":"Logical Reasoning","start":2,"pages":[1,2,3,4,5,6,7]},"math":{"title":"Math","start":1,"pages":[1,2,3,4,5]},"reading":{"title":"English","start":1,"pages":[1,2,3,4,5]}};
+const SUBJECTS = {"practice":{"title":"Logical Reasoning","start":2,"pages":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]},"math":{"title":"Math","start":1,"questions":24,"pages":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},"reading":{"title":"English","start":1,"questions":20,"pages":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}};
 /* ---------- shared by the master page and every page on the website: what he has done, kept in this browser ---------- */
 // SUBJECTS comes from the build: { practice: { title, start, pages: [1, 2, ...] }, ... }
 const DONE = 'practice-done', LAST = 'practice-last-'; // must not start with "hicap-": those keys hold saved sessions
 const KEY = id => (id === 'practice-1' ? 'hicap-' : id.startsWith('practice') ? 'hicap-teach-' : 'hicap-school-') + id;
 const saved_ = id => JSON.parse(localStorage.getItem(KEY(id)));
-const FINISHED = ['stats', 'look', 'finish', 'parent', 'replay'];
+const FINISHED = ['stats', 'look', 'finish', 'parent', 'replay', 'again']; // 'again': he finished, and is practicing the ones he missed
 const doneList = () => JSON.parse(localStorage.getItem(DONE)) || [];
-const isDone = id => doneList().includes(id);
-const markFinished = id => { if (!isDone(id)) localStorage.setItem(DONE, JSON.stringify([...doneList(), id])); };
-const halfway = id => { const p = saved_(id); return !!p && !FINISHED.includes(p.phase); };
+// Once finished, a page stays finished: practicing its misses or starting it over never takes the star away.
+const isDone = id => doneList().includes(id) || FINISHED.includes(saved_(id)?.phase) || allAnswered(id);
+// He may go home right after the last answer, without the last arrow. Shape pages vary in length, so nav.js notes those.
+const allAnswered = id => { const total = SUBJECTS[id.split('-')[0]].questions; return !!total && (saved_(id)?.answers || []).filter(v => v != null).length >= total; };
+const markFinished = id => { if (!doneList().includes(id)) localStorage.setItem(DONE, JSON.stringify([...doneList(), id])); };
+const halfway = id => { const p = saved_(id); return !!p && (p.phase === 'again' || (!FINISHED.includes(p.phase) && !allAnswered(id))); };
 
 // The next page not yet done, looking after `n` first and then from the beginning. Null when all are done.
 function nextPage(kind, n) {
@@ -891,7 +895,11 @@ function currentPage(kind) {
     return html.slice(0, at) + nextButton() + html.slice(at);
   };
   app.addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (b) location.href = b.dataset.nav; });
+  // The last answer finishes the page, even if he goes home before the last arrow.
+  const noteLast = () => { if (s.phase === 'play' && s.answers.filter(v => v != null).length === TOTAL()) markFinished(DATA.id); };
+  app.addEventListener('click', noteLast);
   if (resume) ACTIONS.resume();
+  noteLast();
   draw();
 }
 </script>

@@ -18,7 +18,7 @@ module.exports = [
         [I, `Why did Wally begin to grin?`, `He knew Pickles could cut the grass.`, [`He wanted to send the goat back.`, `He remembered a funny joke from school.`, `He saw his friends at the gate.`], [`the lawn mower is broken`, `Wally looked at the grass. He looked at Pickles.`], `The mower was broken, but a hungry goat eats grass!`],
         [V, `What does "neat" mean in this story?`, `Tidy`, [`Wet`, `Noisy`, `Purple`], [`the lawn was as neat as a new haircut`], `A new haircut looks tidy. So did the lawn.`],
         [M, `What is this story mostly about?`, `A hungry goat who turns out to be useful`, [`A mom who buys a brand new lawn mower`, `A girl who paints a new calendar`, `A party that nobody comes to`], [`he was always hungry`, `"That goat is a genius."`], `Pickles eats too much, and then his eating saves the day.`],
-        [C, `Why does the author end with the gold key?`, `To make you wonder what comes next`, [`To show that Wally is rich`, `To teach you how keys are made in a shop`, `To show that Mom is angry`], [`It was a tiny gold key.`], `Whose key is it? What does it open? Now you want to know!`],
+        [C, `What flew out when Pickles sneezed?`, `A gold key`, [`A purple sock`, `A birthday card`, `A piece of a broom`], [`It was a tiny gold key.`], `Whose key is it? What does it open? The next story tells!`],
       ] },
     { title: 'The Midnight Snack Thief', kind: 'story', text: [
       `Every morning at the aquarium, two crabs were missing. "Who is taking them?" asked Lulu. Her dad was the night guard.`,
@@ -83,7 +83,7 @@ module.exports = [
       ] },
     { title: 'Otto Otter and the Missing Rock', kind: 'story', text: [
       `Otto was a sea otter with a favorite rock. He used it to crack open clams. Every day he floated on his back, put the rock on his belly, and went whack, whack, whack!`,
-      `One day, Otto dropped his rock. He dove down to look for it. He asked Crab. He asked Seal. Nobody had seen it.`,
+      `One day, Otto could not find his rock. He dove down to look for it. He asked Crab. He asked Seal. Nobody had seen it.`,
       `"I will never eat lunch again!" cried Otto.`,
       `"Use my rock," said his sister, Dot. Otto tried it. It was too big. He tried a shell. It was too thin. It broke in two.`,
       `Otto was so hungry that he scratched under his arm. He felt something hard. Sea otters have a pocket of loose skin there, and in the pocket was his rock!`,
@@ -93,7 +93,7 @@ module.exports = [
         [F, `What did Otto use his rock for?`, `To open clams`, [`To build a house`, `To scare Seal`, `To stay under water`], [`He used it to crack open clams.`], `Whack, whack, whack! The rock breaks the shells.`],
         [I, `Where was the rock all day?`, `In Otto's pocket`, [`On the sea floor`, `Inside a clam`, `With Crab`], [`in the pocket was his rock!`, `"It was with me all day," said Otto.`], `He was carrying it the whole time.`],
         [V, `What does "loose" mean in this story?`, `Not tight`, [`Very cold`, `Bright pink`, `Broken`], [`a pocket of loose skin`], `The skin is baggy, so a rock can fit inside.`],
-        [M, `What is this story mostly about?`, `An otter who looks for his rock`, [`A crab who hides from an otter`, `A seal who wants to eat lunch`, `An otter who learns how to swim`], [`One day, Otto dropped his rock.`, `He dove down to look for it.`], `Otto looks everywhere for his favorite rock.`],
+        [M, `What is this story mostly about?`, `An otter who looks for his rock`, [`A crab who hides from an otter`, `A seal who wants to eat lunch`, `An otter who learns how to swim`], [`One day, Otto could not find his rock.`, `He dove down to look for it.`], `Otto looks everywhere for his favorite rock.`],
         [C, `Why did Otto's cheeks turn pink?`, `He felt silly.`, [`He was too hot.`, `He was sick.`, `He ate a pink clam.`], [`His cheeks turned pink.`], `He had looked all over, and he had the rock himself!`],
       ] },
     { title: 'The Monster Under the Bed', kind: 'story', text: [
@@ -122,7 +122,7 @@ module.exports = [
         [I, `What made the drink turn hard?`, `The cold night froze it.`, [`Frank cooked it too long.`, `The stick was made of ice.`, `His children added a rock.`], [`That night was freezing cold.`], `Water freezes when it gets very cold, and so did his drink.`],
         [V, `What does "The name stuck" mean?`, `People kept using it.`, [`It was covered in glue.`, `Everyone forgot it.`, `It was hard to spell.`], [`The name stuck.`, `Today we know it as the Popsicle.`], `We still say Popsicle today, so the name stayed.`],
         [M, `What is this story mostly about?`, `How a mistake became a treat`, [`How to make soda at home`, `Why winter nights are so cold`, `How children get their names`], [`Then he forgot all about it`, `It was delicious!`], `Frank forgot his drink, and that made the first Popsicle.`],
-        [C, `Which part tells how the treat got today's name?`, `The last paragraph`, [`The title`, `The first paragraph`, `The second paragraph`], [`they called the treat Pop's sicle`], `The story of the name Popsicle comes at the end.`],
+        [C, `Who came up with the name Pop's sicle?`, `Frank's children`, [`Frank's teacher`, `Frank's mother`, `A man at a store`], [`His children had a better idea.`, `they called the treat Pop's sicle`], `They called their father Pop, so it was Pop's sicle.`],
       ] },
   ],
   [
@@ -202,7 +202,7 @@ module.exports = [
         [I, `How did the milk jugs help?`, `They held the boat up.`, [`They made the boat look pretty.`, `They gave Pickles a snack.`, `They scared away the ducks.`], [`"The jugs are full of air!"`, `This time, nothing tipped.`], `Things full of air float, so the jugs kept the door up.`],
         [V, `What is "mush"?`, `Something soft and wet`, [`Something hard and shiny`, `A kind of fast boat`, `A loud splash`], [`It turned to mush in one minute.`], `Cardboard gets soft and falls apart in water.`],
         [M, `What does this story teach?`, `When something fails, try a new way.`, [`Goats should always be the captain.`, `Never go near the water without a frog.`, `Trash is good for nothing.`], [`It turned to mush in one minute.`, `This time, nothing tipped.`], `Two boats failed, and each time Wally tried something better.`],
-        [C, `Why is a clock the answer to the riddle?`, `Its hands tell time.`, [`It can swim to the island.`, `It is made of wood.`, `It makes a clapping sound.`], [`I HAVE HANDS, BUT I CANNOT CLAP.`], `A clock has two hands, but they only point.`],
+        [C, `Why is a clock the answer to the riddle?`, `It has hands that cannot clap.`, [`It can swim to the island.`, `It is made out of old wood.`, `It makes a loud clapping sound.`], [`I HAVE HANDS, BUT I CANNOT CLAP.`], `A clock has two hands, but they only point.`],
       ] },
     { title: 'Bella Bee and the Big Dance', kind: 'story', text: [
       `Bella Bee found a field full of sweet flowers. She flew home to tell everyone. But bees cannot talk. They have to dance.`,

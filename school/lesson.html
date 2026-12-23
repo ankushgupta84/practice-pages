@@ -242,7 +242,7 @@ function draw() {
   const now = current(), view = `${s.phase}${now ? now.id : ''}`;
   app.className = `${now ? '' : 'calm'} ${view === shown ? '' : 'enter'}`;
   shown = view;
-  usePalette(+DATA.id.slice(-1) - 1 + (now ? (reading ? Math.floor(now.id / 5) : Math.floor(now.id / 6)) : 0)); // new colors for each passage, or every 6 math questions
+  usePalette(pageNumber() - 1 + (now ? (reading ? Math.floor(now.id / 5) : Math.floor(now.id / 6)) : 0)); // new colors for each passage, or every 6 math questions
   app.innerHTML = SCREENS[s.phase]();
   clock();
   if (s.phase !== 'start') save();

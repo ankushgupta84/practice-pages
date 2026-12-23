@@ -13,14 +13,14 @@ main{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%;max-wi
 .card{background:#fffffff2;border:6px solid var(--a);border-radius:34px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 a{color:inherit;text-decoration:none}a:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
 .main{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;border-radius:20px}
-.main svg{width:min(100%,220px);height:clamp(130px,26vh,230px);overflow:visible}
+.main svg{width:min(100%,220px);height:clamp(130px,23vh,230px);overflow:visible}
 .main:active svg{transform:scale(1.12) rotate(-6deg)}.main svg{transition:transform .2s}
 h2{margin:0;font-size:30px;line-height:1.15;color:var(--accent)}
 .go{background:var(--accent);color:#fff;border-radius:999px;padding:12px 28px;font-size:24px}
 .where{min-height:1.3em;font-size:19px}
-.pages{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.pages a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#e9eef1;font-size:20px}
-.pages .half{background:var(--b)}.pages .done{background:#26744f;color:#fff}.pages .now{box-shadow:0 0 0 4px var(--accent)}
+.pages{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.pages a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#e9eef1;font-size:20px}
+.pages .half{background:var(--b)}.pages .done{background:#26744f;color:#fff}.pages .done.half{outline:4px solid var(--b);outline-offset:-4px}.pages .now{box-shadow:0 0 0 4px var(--accent)}
 .tongue{display:none}.body{animation:bob 1.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}@keyframes bob{50%{transform:scale(1.03,.96)}}
 @media(orientation:portrait){main{grid-template-columns:1fr;max-width:760px}.main{display:grid;grid-template-columns:200px 1fr;justify-items:center;gap:6px 18px}.main svg{grid-row:1/4;height:145px}.card{padding:12px}}
 </style>
@@ -33,17 +33,20 @@ h2{margin:0;font-size:30px;line-height:1.15;color:var(--accent)}
 <main id="cards"></main>
 <script>
 'use strict';
-const SUBJECTS = {"practice":{"title":"Logical Reasoning","start":2,"pages":[1,2,3,4,5,6,7]},"math":{"title":"Math","start":1,"pages":[1,2,3,4,5]},"reading":{"title":"English","start":1,"pages":[1,2,3,4,5]}};
+const SUBJECTS = {"practice":{"title":"Logical Reasoning","start":2,"pages":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]},"math":{"title":"Math","start":1,"questions":24,"pages":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},"reading":{"title":"English","start":1,"questions":20,"pages":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}};
 /* ---------- shared by the master page and every page on the website: what he has done, kept in this browser ---------- */
 // SUBJECTS comes from the build: { practice: { title, start, pages: [1, 2, ...] }, ... }
 const DONE = 'practice-done', LAST = 'practice-last-'; // must not start with "hicap-": those keys hold saved sessions
 const KEY = id => (id === 'practice-1' ? 'hicap-' : id.startsWith('practice') ? 'hicap-teach-' : 'hicap-school-') + id;
 const saved_ = id => JSON.parse(localStorage.getItem(KEY(id)));
-const FINISHED = ['stats', 'look', 'finish', 'parent', 'replay'];
+const FINISHED = ['stats', 'look', 'finish', 'parent', 'replay', 'again']; // 'again': he finished, and is practicing the ones he missed
 const doneList = () => JSON.parse(localStorage.getItem(DONE)) || [];
-const isDone = id => doneList().includes(id);
-const markFinished = id => { if (!isDone(id)) localStorage.setItem(DONE, JSON.stringify([...doneList(), id])); };
-const halfway = id => { const p = saved_(id); return !!p && !FINISHED.includes(p.phase); };
+// Once finished, a page stays finished: practicing its misses or starting it over never takes the star away.
+const isDone = id => doneList().includes(id) || FINISHED.includes(saved_(id)?.phase) || allAnswered(id);
+// He may go home right after the last answer, without the last arrow. Shape pages vary in length, so nav.js notes those.
+const allAnswered = id => { const total = SUBJECTS[id.split('-')[0]].questions; return !!total && (saved_(id)?.answers || []).filter(v => v != null).length >= total; };
+const markFinished = id => { if (!doneList().includes(id)) localStorage.setItem(DONE, JSON.stringify([...doneList(), id])); };
+const halfway = id => { const p = saved_(id); return !!p && (p.phase === 'again' || (!FINISHED.includes(p.phase) && !allAnswered(id))); };
 
 // The next page not yet done, looking after `n` first and then from the beginning. Null when all are done.
 function nextPage(kind, n) {
@@ -108,7 +111,8 @@ const HEROES = {
 const CAST = Object.keys(HEROES);
 const TICKLES = ['Boing!', 'Hee hee! That tickles!', 'Whoooaaa!', 'Oops, I lost a sock!', 'Do it again!', 'Wibble wobble!', 'My tummy went bloop!'];
 const YES = ['Yes, you got it!', 'Yes! Super duper pooper scooper!', 'Yes! Pickles and pancakes, you did it!', 'Yes! Bingo bongo!', 'Yes! Your brain is on fire!', 'Yes! High five with a noodle!', 'Yes! Wowza bowza!', 'Yes! Holy guacamole!'];
-const cheerWord = id => YES[(id * 3 + +DATA.id.slice(-1)) % YES.length];
+const pageNumber = () => +DATA.id.split('-')[1];
+const cheerWord = id => YES[(id * 3 + pageNumber()) % YES.length];
 const JOKES = {
   practice: [["Why can't you send a circle to the corner?", "It doesn't have one!"], ['What do you call a hexagon that ran away?', 'A hexa-GONE!'], ['How do you make a pattern laugh?', 'Tickle, skip, tickle, skip, tickle, skip!'], ["What is a duck's favorite shape?", 'A quack-tangle!'], ['How did the square win the race?', 'It cut every corner!'], ['Why was the puzzle piece dancing?', 'It finally fit in!'], ['Why did the arrow get a sore finger?', 'It was pointing all day!'], ['What did the star say after its bath?', 'Now I can really shine!']],
   math: [['Why did the number 10 need a nap?', 'It was tired of carrying the 1!'], ["What is a duck's favorite kind of math?", 'Quack-tions!'], ['What did the 2 say to the 4?', "You're twice the number I am!"], ['Why does everyone invite the plus sign?', 'It always adds to the fun!'], ['What do you call a triangle in a mud puddle?', 'A dirty-angle!'], ['Why did the clock get in trouble?', "It couldn't keep its hands still!"], ['Why is the ruler so bossy?', 'It thinks it rules!'], ['What did the zero say to the eight?', 'Nice belt!']],
@@ -213,7 +217,7 @@ function maybeCheer(from, total) {
   const line = end ? 'You finished!' : good ? "Hey, you're doing great!" : 'Nice hard work! My brain is sweaty too!';
   const detail = good ? `You got ${right} of the last ${n - first} right. Thumbs up!` : 'Tricky ones help you learn. Thumbs up for trying!';
   if (end) { cheer('all', line, detail, 'See my results'); return; }
-  const page = +DATA.id.slice(-1), turn = n / 10, jokes = JOKES[DATA.id.split('-')[0]];
+  const page = pageNumber(), turn = n / 10, jokes = JOKES[DATA.id.split('-')[0]];
   cheer(CAST[(page * 3 + turn) % 4], line, detail, 'Keep going', jokes[(page * 3 + turn) % jokes.length]);
 }
 
@@ -229,7 +233,7 @@ function render() {
     const [who, palette] = LOOKS[kind], [accent, a, b] = PALETTES[palette], now = currentPage(kind), [button, detail] = where(kind, now);
     return `<section class="card" style="--accent:${accent};--a:${a};--b:${b}">
       <a class="main" href="${kind}-${now ?? pages[0]}.html"><svg viewBox="0 0 270 295" aria-hidden="true"><g class="body">${HEROES[who].art}</g></svg><h2>${title}</h2><span class="go">${button}</span><span class="where">${detail}</span></a>
-      <div class="pages">${pages.map(n => { const id = `${kind}-${n}`, half = halfway(id), done = isDone(id); return `<a href="${id}.html" class="${half ? 'half' : done ? 'done' : ''} ${n === now ? 'now' : ''}" aria-label="${title} page ${n}${half ? ', started' : done ? ', done' : ''}">${done && !half ? '★' : n}</a>`; }).join('')}</div></section>`;
+      <div class="pages">${pages.map(n => { const id = `${kind}-${n}`, half = halfway(id), done = isDone(id); return `<a href="${id}.html" class="${done ? 'done' : ''} ${half ? 'half' : ''} ${n === now ? 'now' : ''}" aria-label="${title} page ${n}${done ? ', done' : ''}${half ? ', started' : ''}">${done ? '★' : n}</a>`; }).join('')}</div></section>`;
   }).join('');
 }
 render();

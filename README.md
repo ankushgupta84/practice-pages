@@ -6,12 +6,12 @@ Offline practice pages. The shape pages prepare for the Naglieri screener; the r
 
 `node site/build.js` writes the website to `docs/`, which GitHub Pages serves. Never edit `docs/` by hand.
 
-- `site/home.html`: the master page. Pick Logical Reasoning, Math or English, and it opens where the child left off. A star marks a finished page.
+- `site/home.html`: the master page. Pick Logical Reasoning, Math or English, and it opens where the child left off. A star marks a finished page and stays for good, also while he practices its misses or starts it over (a yellow ring shows that).
 - `site/nav.js`: added to every page; resumes at once, adds the home and next-page buttons, and fits iPad browsers.
 - `site/progress.js`: decides which page comes next.
 - `site/sw.js`: keeps a copy on the device, so it works offline after the first online visit. A new version arrives in the background and shows from the next page opened.
 - **On an iPad:** Share, then Add to Home Screen. The icon opens full screen and keeps its own progress, separate from the browser tab.
-- **Add a page:** put `math-6.html` (or `practice-8.html`, `reading-6.html`) beside the others and rebuild. Saved progress stays. On a published page, keep the order of the questions and the place of each right answer: saved answers are matched by position.
+- **Add a page:** put `math-16.html` (or `practice-18.html`, `reading-16.html`) beside the others and rebuild. Saved progress stays. On a published page, keep the order of the questions and the place of each right answer: saved answers are matched by position.
 - Shapes start at page 2. Page 1, a timed test without explanations, comes last.
 
 ## Choosing the next question
@@ -29,9 +29,9 @@ Every page except the timed test (`practice-1.html`) adapts, using `shared/adapt
 
 ## Shape pages
 
-Seven pages modelled on the Naglieri nonverbal screeners. All puzzles are original and none repeats. Each teaching page picks 40 from its own 40 and 120 extras; page 2 gives out only extras, because its own puzzles predate `clarify.js`.
+Seventeen pages modelled on the Naglieri nonverbal screeners. All puzzles are original and none repeats. Each teaching page picks 40 from its own 40 and 120 extras; page 2 gives out only extras, because its own puzzles predate `clarify.js`.
 
-- **Teaching** (`practice-2.html` to `practice-7.html`, from `teach.html`): marks each answer at once, locks it, and animates why it works, twice after a miss. The clock counts up and never ends the session. The last screen shows the results and replays missed puzzles.
+- **Teaching** (`practice-2.html` to `practice-17.html`, from `teach.html`): marks each answer at once, locks it, and animates why it works, twice after a miss. The clock counts up and never ends the session. The last screen shows the results and replays missed puzzles.
 - **Test style** (`practice-1.html`, from `template.html`): no feedback until the end, 30-minute limit.
 
 | Grade picked | Modelled on | Puzzles | Minutes |
@@ -46,16 +46,18 @@ Seven pages modelled on the Naglieri nonverbal screeners. All puzzles are origin
 
 ## Reading and math pages
 
-`reading-1..5.html` (4 stories, 20 questions, chosen from 9 stories) and `math-1..5.html` (24 questions in 6 skills, chosen from 102) teach third-grade work. Same rules as the teaching pages. Reading highlights the words that prove the answer; math draws the steps and says what went wrong.
+`reading-1..15.html` (4 stories, 20 questions, chosen from 9 stories) and `math-1..15.html` (24 questions in 6 skills, chosen from 102) teach third-grade work. Same rules as the teaching pages. Reading highlights the words that prove the answer; math draws the steps and says what went wrong.
 
-- `node school/build.js` writes missing pages; `--force` rebuilds all ten.
+- `node school/build.js` writes missing pages; `--force` rebuilds them all.
 - `node school/test.js` checks every question and recomputes every number sentence.
-- The English pages are short stories only, four a page, with five questions each. Each page opens with one part of a mystery starring Wally Wafflepants and his goat Pickles; each part also works alone. Names are silly and invented on purpose.
-- Stories: `school/reading.js` (level 2), `school/more-stories.js` (levels 1 and 3). Math: `school/math.js`, `school/math-levels.js` (levels 1 and 3), pictures in `school/art.js`. Screen: `school/lesson.html`.
+- The English pages are short stories only, four a page, with five questions each. Each page opens with one part of a mystery starring Wally Wafflepants and his goat Pickles (pages 1-5, 6-10 and 11-15 are one mystery each); each part also works alone. Names are silly and invented on purpose.
+- **Writing questions:** the answer must be in the story, where a child can point to it. Do not ask why the author wrote something. `school/test.js` reports how often the right answer is the longest one; keep that near one in five.
+- Stories: `school/reading.js` (level 2) and `school/more-stories.js` (levels 1 and 3) for pages 1-5, then `school/stories-6-10.js` and `school/stories-11-15.js`. The number of story pages also sets the number of math pages. Math: `school/math.js`, `school/math-levels.js` (levels 1 and 3), `school/math-later.js` (new kinds, from page 6), pictures in `school/art.js`. Screen: `school/lesson.html`.
 
 ## Develop the shape pages
 - `node build.js` writes missing pages and keeps existing ones; `--force` rebuilds all.
 - `node test.js` re-solves every puzzle and fails on a repeat or an ambiguous answer.
+- Pages from 8 on carry `batch: 1` in `versions.js`. A batch is built completely before the next, so new pages never change published ones; give the next set `batch: 2`. These pages also leave out marks too small to see.
 - `clarify.js` replaces answers that look too much alike: nearly equal sizes, look-alike shapes or colors, slightly moved stripes. Pages marked `asFirstMade` in `versions.js` (1 and 2) keep their first answers. Answers are drawn at the same size as the missing picture.
 - Turns in the explanations go the way the puzzle goes, with a curved arrow; a half turn goes clockwise.
 - Puzzles: `generator.js`, `design.js`. Themes and seeds: `versions.js`. Drawing: `draw.js`. Screens: `template.html`, `teach.html`.

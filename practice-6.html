@@ -661,7 +661,8 @@ const HEROES = {
 const CAST = Object.keys(HEROES);
 const TICKLES = ['Boing!', 'Hee hee! That tickles!', 'Whoooaaa!', 'Oops, I lost a sock!', 'Do it again!', 'Wibble wobble!', 'My tummy went bloop!'];
 const YES = ['Yes, you got it!', 'Yes! Super duper pooper scooper!', 'Yes! Pickles and pancakes, you did it!', 'Yes! Bingo bongo!', 'Yes! Your brain is on fire!', 'Yes! High five with a noodle!', 'Yes! Wowza bowza!', 'Yes! Holy guacamole!'];
-const cheerWord = id => YES[(id * 3 + +DATA.id.slice(-1)) % YES.length];
+const pageNumber = () => +DATA.id.split('-')[1];
+const cheerWord = id => YES[(id * 3 + pageNumber()) % YES.length];
 const JOKES = {
   practice: [["Why can't you send a circle to the corner?", "It doesn't have one!"], ['What do you call a hexagon that ran away?', 'A hexa-GONE!'], ['How do you make a pattern laugh?', 'Tickle, skip, tickle, skip, tickle, skip!'], ["What is a duck's favorite shape?", 'A quack-tangle!'], ['How did the square win the race?', 'It cut every corner!'], ['Why was the puzzle piece dancing?', 'It finally fit in!'], ['Why did the arrow get a sore finger?', 'It was pointing all day!'], ['What did the star say after its bath?', 'Now I can really shine!']],
   math: [['Why did the number 10 need a nap?', 'It was tired of carrying the 1!'], ["What is a duck's favorite kind of math?", 'Quack-tions!'], ['What did the 2 say to the 4?', "You're twice the number I am!"], ['Why does everyone invite the plus sign?', 'It always adds to the fun!'], ['What do you call a triangle in a mud puddle?', 'A dirty-angle!'], ['Why did the clock get in trouble?', "It couldn't keep its hands still!"], ['Why is the ruler so bossy?', 'It thinks it rules!'], ['What did the zero say to the eight?', 'Nice belt!']],
@@ -766,7 +767,7 @@ function maybeCheer(from, total) {
   const line = end ? 'You finished!' : good ? "Hey, you're doing great!" : 'Nice hard work! My brain is sweaty too!';
   const detail = good ? `You got ${right} of the last ${n - first} right. Thumbs up!` : 'Tricky ones help you learn. Thumbs up for trying!';
   if (end) { cheer('all', line, detail, 'See my results'); return; }
-  const page = +DATA.id.slice(-1), turn = n / 10, jokes = JOKES[DATA.id.split('-')[0]];
+  const page = pageNumber(), turn = n / 10, jokes = JOKES[DATA.id.split('-')[0]];
   cheer(CAST[(page * 3 + turn) % 4], line, detail, 'Keep going', jokes[(page * 3 + turn) % jokes.length]);
 }
 
@@ -780,7 +781,7 @@ function draw() {
   const now = current(), view = `${s.phase}${now ? now.id : ''}`;
   app.className = `${now ? '' : 'calm'} ${view === shown ? '' : 'enter'}`;
   shown = view;
-  usePalette(+DATA.id.slice(-1) + (now ? Math.floor(now.id / 5) : 0)); // new colors every 5 puzzles
+  usePalette(pageNumber() + (now ? Math.floor(now.id / 5) : 0)); // new colors every 5 puzzles
   app.innerHTML = SCREENS[s.phase]();
   clock();
   if (s.phase !== 'start') save();

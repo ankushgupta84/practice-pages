@@ -7,8 +7,8 @@ const numbers = kind => fs.readdirSync(root).flatMap(f => { const m = f.match(/^
 // Shapes begin at page 2, the first teaching page. Page 1 is a timed test without explanations and comes last.
 const SUBJECTS = {
   practice: { title: 'Logical Reasoning', start: 2, pages: numbers('practice') },
-  math: { title: 'Math', start: 1, pages: numbers('math') },
-  reading: { title: 'English', start: 1, pages: numbers('reading') },
+  math: { title: 'Math', start: 1, questions: 24, pages: numbers('math') },
+  reading: { title: 'English', start: 1, questions: 20, pages: numbers('reading') },
 };
 const subjects = JSON.stringify(SUBJECTS), progress = read('site/progress.js');
 const HEAD = `<meta name="robots" content="noindex"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">

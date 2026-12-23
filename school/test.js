@@ -11,6 +11,22 @@ function solve(q) {
   const n = (q.q.match(/\d+/g) || []).map(Number); let m;
   if ((m = q.q.match(/^([\d +−×÷]+) = \?$/))) return value(m[1]);
   if ((m = q.q.match(/(\d+) ([+×]) ▢ = (\d+)/))) return m[2] === '+' ? m[3] - m[1] : m[3] / m[1];
+  if (/right after/.test(q.q)) return n[0] + 1;
+  if (/double/.test(q.q)) return 2 * n[0];
+  if (/Each (duck|tricycle|cow|sea star|bug)/.test(q.q)) return n[0] * n[1];
+  if (/go down/.test(q.q)) { const v = strip(q.fig).match(/\d+/g).map(Number); assert.equal(v[0] - v[1], v[2] - v[3]); return v[3] - v[0] + v[1]; }
+  if (/fewest points/.test(q.q)) { const v = strip(q.fig).match(/([A-Z][a-z]+)\s+(\d+)/g).map(t => t.split(/\s+/)); assert.equal(v.sort((a, b) => a[1] - b[1])[0][0], q.options[q.correct][0]); return null; }
+  if (/Which one is true/.test(q.q)) { const ok = q.options.filter(([o]) => { const [a, s, b] = o.split(' '); return s === '<' ? +a < +b : s === '>' ? +a > +b : +a === +b; }); assert.equal(ok.length, 1); return num(ok[0][0]); }
+  if (/same answer as/.test(q.q)) { const ok = q.options.filter(([o]) => value(o) === n[0] * n[1]); assert.equal(ok.length, 1); return num(ok[0][0]); }
+  if (/fewer than/.test(q.q)) return n[0] - n[1];
+  if (/missing from the pattern/.test(q.q)) { const v = strip(q.fig).match(/\d+/g).map(Number); assert.equal(v[3] - v[2], v[1] - v[0]); assert.equal(v[2] - v[1], 2 * (v[1] - v[0])); return 2 * v[1] - v[0]; }
+  if (/^One (foot|hour|week|quarter|yard)/.test(q.q)) return n[0] * n[1];
+  if (/together\?/.test(q.q) && q.fig) return null; // a graph; checked by eye
+  if (/halfway/.test(q.q)) return (n[0] + n[1]) / 2;
+  if (/times as many/.test(q.q)) return n[0] * n[1] + n[0];
+  if (/The rule is/.test(q.q)) { const v = strip(q.fig).match(/\d+/g).map(Number); v.slice(1).forEach((b, i) => assert.equal(b, 2 * v[i] + n[1])); return 2 * n[2] + n[1]; }
+  if (/square feet does/.test(q.q)) return n[0] * n[1];
+  if (/does that cost/.test(q.q)) { const [, a, b] = q.q.match(/ (\S+)s and 1 (\S+)\./), price = t => +strip(q.fig).match(new RegExp(`${t}\\s+\\$(\\d+)`))[1]; return n[0] * price(a) + price(b); }
   if (/10 more than/.test(q.q)) return n[1] + 10;
   if (/100 more than/.test(q.q)) return n[1] + 100;
   if (/is even/.test(q.q)) { const even = q.options.filter(o => +o[0] % 2 === 0); assert.equal(even.length, 1); return +even[0][0]; }

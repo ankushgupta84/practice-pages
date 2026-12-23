@@ -491,7 +491,7 @@ function draw() {
   const now = current(), view = `${s.phase}${now ? now.id : ''}`;
   app.className = `${now ? '' : 'calm'} ${view === shown ? '' : 'enter'}`;
   shown = view;
-  usePalette(+DATA.id.slice(-1) + (now ? Math.floor(now.id / 5) : 0)); // new colors every 5 puzzles
+  usePalette(pageNumber() + (now ? Math.floor(now.id / 5) : 0)); // new colors every 5 puzzles
   app.innerHTML = SCREENS[s.phase]();
   clock();
   if (s.phase !== 'start') save();

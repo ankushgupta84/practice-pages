@@ -96,7 +96,7 @@ function box(w, h, unit, walk) {
 function grid(w, h, count) {
   const k = Math.min(400 / w, 200 / h, 46), x = (W - w * k) / 2;
   let out = '';
-  for (let r = 0; r < h; r++) { let row = ''; for (let c = 0; c < w; c++) row += rect(x + c * k, 8 + r * k, k, k, { rx: 0, fill: count ? 'color-mix(in srgb,var(--a) 60%,#fff)' : 'color-mix(in srgb,var(--b) 55%,#fff)' }); out += count ? `<g class="a">${row}${t(x + w * k + 30, 8 + r * k + k * .68, (r + 1) * w, { size: 20, fill: HOT })}</g>` : row; }
+  for (let r = 0; r < h; r++) { let row = ''; for (let c = 0; c < w; c++) row += rect(x + c * k, 8 + r * k, k, k, { rx: 0, fill: count ? 'color-mix(in srgb,var(--a) 60%,#fff)' : 'color-mix(in srgb,var(--b) 55%,#fff)' }); out += count ? `<g class="a">${row}${t(x + w * k + 24, 8 + r * k + k * .68, (r + 1) * w, { size: 20, fill: HOT })}</g>` : row; }
   return svg(h * k + 18, out);
 }
 function clock(h, m, { hot = '', half = W / 2, scale = 1 } = {}) {

@@ -41,11 +41,11 @@ const EASY = [
       `"Look at you!" said Mom. "You are swimming!"`,
       `Snorkel looked down. "Oh!" he said. "So I am."`],
       qs: [
-        [F, `What did the frog take?`, `A sandwich`, [`A hat`, `A boat`, `A fishing boat`], [`a frog took his sandwich`], `The frog hopped away with it.`],
+        [F, `What did the frog take?`, `A sandwich`, [`A hat`, `A boat`, `A towel`], [`a frog took his sandwich`], `The frog hopped away with it.`],
         [I, `Why did Snorkel go into the water?`, `He wanted his sandwich.`, [`He was too hot.`, `Mom pushed him off a big rock.`, `He fell asleep.`], [`"Hey! Come back!"`, `He ran after the frog.`], `He was chasing the frog and forgot to be afraid.`],
         [V, `What does "afraid" mean?`, `Scared`, [`Happy`, `Hungry`, `Full`], [`Snorkel was afraid of the water`], `He stayed away because he was scared.`],
         [M, `What is this story mostly about?`, `A duck who learns he can swim`, [`A frog who makes lunch`, `A mom who gets lost on the way home`, `A pond with no water`], [`Snorkel was afraid of the water`, `"You are swimming!"`], `First he is afraid, and then he swims.`],
-        [C, `Why does the story say "All ducks can swim" first?`, `To make it funny that Snorkel will not`, [`To teach about frogs`, `To show that Mom is mad at all of the ducks`, `To tell how ponds are made`], [`All ducks can swim. But Snorkel`], `A duck who is scared of water is a surprise.`],
+        [C, `Why did Snorkel say "Oh!" at the end?`, `He was surprised that he could swim.`, [`He saw a big fish go by in the pond.`, `He dropped his sandwich.`, `He bumped into the frog.`], [`"Oh!" he said. "So I am."`], `He was swimming and did not even know it!`],
       ] },
   ],
   [
@@ -61,7 +61,7 @@ const EASY = [
         [I, `Why did the raccoon run away?`, `The noise scared it.`, [`It was full.`, `It saw a cat by the back door.`, `The pie was hot.`], [`SQUEAK! SQUEAK! SQUEAK!`, `The raccoon jumped and ran away.`], `The loud shoes made it jump.`],
         [V, `What does "safe" mean in this story?`, `Not in danger`, [`Very hot`, `All gone`, `Too small`], [`The pie was safe.`], `Nobody was going to steal it now.`],
         [M, `What is this story mostly about?`, `Noisy shoes that help`, [`A trip to the library`, `How to bake a pie`, `A pet raccoon`], [`But they were loud!`, `"I love those shoes," said Dad.`], `The noise was a problem, and then it saved the pie.`],
-        [C, `Why does the author write "Squeak!" so many times?`, `So you can hear the shoes`, [`So you feel sleepy`, `So you learn to spell a hard word`, `So you want a mouse`], [`Squeak! went the shoes in the hall.`], `You can almost hear Dizzy walking.`],
+        [C, `Why did everyone say "Shhh!"?`, `The shoes were too loud.`, [`A baby was asleep in the hall.`, `A raccoon was near.`, `The pie was too hot.`], [`Squeak! went the shoes in the library.`, `"Shhh!" said everyone.`], `People want it quiet in a library.`],
       ] },
     { title: 'Zippy Plants a Jelly Bean', text: [
       `Zippy put a jelly bean in the dirt. "I will grow a jelly bean tree!" she said.`,
@@ -75,7 +75,7 @@ const EASY = [
         [I, `How did the jelly beans get on the bush?`, `Grandpa tied them on.`, [`They grew there.`, `A bird brought them.`, `Zippy threw them.`], [`he went outside with a bag and some string`, `Grandpa smiled and hid the string`], `The string is the clue. Grandpa did it!`],
         [V, `What is a "bush"?`, `A small, leafy plant`, [`A kind of candy`, `A tool for digging in dirt`, `A big truck`], [`A little bush was full of jelly beans!`], `It is a plant that is smaller than a tree.`],
         [M, `What is this story mostly about?`, `A kind surprise from Grandpa`, [`A long trip to the candy store`, `A garden full of bugs`, `A song about rain`], [`Grandpa saw that she was sad.`, `"It worked!"`], `He wanted to make Zippy happy.`],
-        [C, `Why does the story end with the string?`, `To show us Grandpa's secret`, [`To show how to tie a knot`, `To show that Grandpa is mad`, `To show Zippy's kite`], [`hid the string in his pocket`], `Now we know something Zippy does not!`],
+        [C, `Why did Grandpa hide the string?`, `To keep his secret`, [`To fly a kite later that day`, `To stay out of the rain`, `To feed it to a bird`], [`hid the string in his pocket`], `He did not want Zippy to know that he tied the beans on.`],
       ] },
     { title: 'The Cow in the Car', text: [
       `Boomer and his mom were driving to town. "Moo," said something.`,
@@ -90,7 +90,7 @@ const EASY = [
         [I, `Who put Daisy in the car?`, `Boomer`, [`Mom`, `A farmer`, `Nobody`], [`His face was red.`, `"She has never seen the town," he said.`], `His red face gives him away.`],
         [V, `What does "chewed" mean?`, `Moved food with her teeth`, [`Drove the car very, very fast`, `Sang out loud`, `Went to sleep`], [`Daisy just chewed.`], `Cows chew grass for a long time.`],
         [M, `What is this story mostly about?`, `A cow who goes for a ride`, [`A car that will not start`, `A mom who buys milk`, `A boy who gets lost`], [`were driving to town`, `There was Daisy the cow!`], `Daisy rides along to see the town.`],
-        [C, `Why does the "Moo" come before we see the cow?`, `To make us wonder who said it`, [`To show that Mom is singing a song`, `To teach us to drive`, `To tell us the time`], [`"Moo," said something.`], `We hear it first and guess, just like Mom.`],
+        [C, `Why did Mom stop the car?`, `She heard a loud moo.`, [`She was out of gas.`, `She saw a red light.`, `She wanted to buy some milk.`], [`It was louder now. Mom stopped`], `She wanted to know what was in the back seat.`],
       ] },
   ],
   [
@@ -121,7 +121,7 @@ const EASY = [
         [I, `Why did his chin go away?`, `The hot soup melted it.`, [`Lulu ate it.`, `The cold wind blew it right off.`, `A bird took it.`], [`"I want hot soup,"`, `Drip! His chin was gone.`], `Hot soup melts snow!`],
         [V, `What is a "sip"?`, `A small drink`, [`A big jump`, `A warm coat`, `A loud song`], [`He took one sip.`], `He drank just a little.`],
         [M, `What is this story mostly about?`, `A snowman who eats the wrong food`, [`A girl who sells ice cream at the beach`, `A carrot that grows`, `A day at the beach`], [`"I want hot soup,"`, `"This is much better."`], `Soup was wrong for him. Ice cream was right.`],
-        [C, `What does "Drip!" help you to picture?`, `Snow turning into water`, [`A bell ringing`, `A door closing`, `Lulu running down the road`], [`Drip! His belly got small.`], `Drip is the sound of water falling.`],
+        [C, `What was happening when the story says "Drip!"?`, `The snowman was melting.`, [`A bell was ringing.`, `It was starting to rain.`, `Lulu was spilling her soup.`], [`Drip! His belly got small.`], `Drip is the sound of water falling.`],
       ] },
     { title: 'Waffles Finds a Hat', text: [
       `Waffles the dog found a tall black hat in the park. He put his nose in it. Out came a rabbit!`,
@@ -133,7 +133,7 @@ const EASY = [
         [I, `What was the man's job?`, `He did magic tricks.`, [`He drove a bus.`, `He fixed hats in a small shop.`, `He sold dogs.`], [`He had a cape and a stick.`, `"My show is about to start.`], `A cape, a stick and a rabbit in a hat mean magic!`],
         [V, `What does "clapped" mean?`, `Hit their hands together`, [`Got up and went home early`, `Cried out loud`, `Put on scarves`], [`Everyone clapped.`], `People clap when they like a show.`],
         [M, `What is this story mostly about?`, `A dog who finds a magic hat`, [`A rabbit who runs a race`, `A man who loses his dog at the park`, `A park with no trees`], [`Waffles the dog found a tall black hat`, `Waffles pulled out the rabbit`], `The hat takes Waffles all the way to the show.`],
-        [C, `Why does the author not say "magic" right away?`, `So we can guess`, [`So we get bored`, `So we feel sad`, `So we can count`], [`Out came ten long scarves.`], `The clues are there, and we put them together.`],
+        [C, `How did Waffles help the man?`, `He helped with the show.`, [`He found the lost rabbit.`, `He washed the black hat.`, `He chased a cat away.`], [`Will you help me?`, `Waffles pulled out the rabbit`], `He pulled out the rabbit, and everyone clapped.`],
       ] },
   ],
   [
@@ -152,7 +152,7 @@ const EASY = [
         [I, `What did Monkey want for lunch?`, `The banana`, [`A sandwich`, `Some soup`, `A real phone`], [`"The phone," said Monkey.`, `Monkey peeled the phone and ate it.`], `The phone was a banana all along!`],
         [V, `What does "peeled" mean?`, `Took off the skin`, [`Made a call to a friend`, `Dropped it`, `Hid it well`], [`Monkey peeled the phone and ate it.`], `You peel a banana before you eat it.`],
         [M, `What is this story mostly about?`, `A banana that works as a phone`, [`A zoo that is closed`, `A monkey who gets a job at a school`, `A boy who hates fruit`], [`Pickles held a banana to his ear.`, `"Hello," said the banana.`], `The silly phone starts it all.`],
-        [C, `Why is the apple a funny ending?`, `It must be the next phone.`, [`Apples are red.`, `Monkey does not like to share.`, `It is time for bed.`], [`"Now how will I call you?"`, `Monkey handed him an apple.`], `He asked how to call, and got more fruit!`],
+        [C, `Why did Monkey give Pickles an apple?`, `To use as the next phone`, [`To say he was sorry`, `To put in a pie`, `To feed to a bird`], [`"Now how will I call you?"`, `Monkey handed him an apple.`], `He asked how to call, and got more fruit!`],
       ] },
     { title: 'Bongo and the Tiny Dragon', text: [
       `Bongo found a tiny dragon in his lunch box. It was as small as a mouse.`,
@@ -179,7 +179,7 @@ const EASY = [
         [I, `Why did Miss Plum say "Goodbye" first?`, `She was playing along.`, [`She was leaving.`, `She was angry.`, `She did not know him.`], [`"Goodbye, Noodle," said Miss Plum.`, `But on Backward Day`], `On Backward Day, you say goodbye for hello.`],
         [V, `What is "recess"?`, `Time to play at school`, [`A kind of math`, `A big breakfast`, `A shirt with buttons`], [`we have recess last and math first`], `It is the time when kids go out to play.`],
         [M, `What is this story mostly about?`, `Doing things the wrong way around`, [`Learning to cook dinner for the family`, `Getting a new teacher`, `Buying a new shirt`], [`"It must be Backward Day!"`, `He ate dinner for breakfast.`], `Everything Noodle does is backward.`],
-        [C, `Why is the ending funny?`, `The teacher's trick beats Noodle's.`, [`Noodle goes home and takes a long nap.`, `Miss Plum falls down.`, `The bell rings.`], [`"I am going home now."`, `"Good try,"`], `He wanted to skip school, and he got math first!`],
+        [C, `What did Noodle want to do when he got to school?`, `Go back home`, [`Do some math`, `Cook a big dinner`, `Fix his shirt`], [`"I am going home now."`], `He wanted to skip school, but Miss Plum was too smart!`],
       ] },
   ],
   [
@@ -192,10 +192,10 @@ const EASY = [
       `"Won what?" said Snail and Turtle.`],
       qs: [
         [F, `What did Frog do first?`, `He took a nap.`, [`He ate lunch.`, `He took a bath.`, `He won the race.`], [`Frog took a nap.`, `Frog woke up. He ate lunch.`], `He slept, then ate, then had a bath.`],
-        [I, `Why did Snail ask "Won what?"`, `They forgot the race.`, [`They were mad at Frog.`, `They could not hear.`, `They wanted lunch.`], [`stopped to look at the stars`, `"Won what?" said Snail and Turtle.`], `They liked the stars so much that they forgot.`],
+        [I, `Why did Snail and Turtle ask "Won what?"`, `They forgot the race.`, [`They were mad at Frog.`, `They could not hear.`, `They wanted lunch.`], [`stopped to look at the stars`, `"Won what?" said Snail and Turtle.`], `They liked the stars so much that they forgot.`],
         [V, `What does "nap" mean?`, `A short sleep`, [`A long race`, `A cold bath`, `A big lunch`], [`Frog took a nap.`, `Frog woke up.`], `He woke up after it, so it was a sleep.`],
         [M, `What is this story mostly about?`, `A race that takes all day`, [`A frog who loves stars`, `A snail who gets lost`, `A turtle who cooks for a frog`], [`The race was still going.`, `At last it got dark.`], `They are both so slow!`],
-        [C, `How does the author show the race is slow?`, `Frog does many things.`, [`Snail wins it.`, `Turtle falls asleep.`, `It starts to rain.`], [`He took a bath. The race was still going.`], `Frog has a whole day, and they are still racing.`],
+        [C, `How can you tell the race was very slow?`, `Frog had time for lunch and a bath.`, [`Snail won it in one minute.`, `Turtle stopped to eat some lunch with Frog.`, `Frog ran in the race, too.`], [`He took a bath. The race was still going.`], `Frog has a whole day, and they are still racing.`],
       ] },
     { title: 'Lulu and the Lost Tooth', text: [
       `Lulu had a loose tooth. She wiggled it all day.`,
@@ -223,7 +223,7 @@ const EASY = [
         [I, `Why was the white thing waving?`, `The wind was blowing it.`, [`It was a real ghost.`, `Zippy was holding it on a stick.`, `A bird was under it.`], [`Something white was waving at him!`, `It was his own bed sheet!`], `A sheet on a line moves in the wind.`],
         [V, `What is "the wash" in this story?`, `Clean, wet clothes and sheets`, [`A bath for a dog`, `A path that goes to the garden`, `A bar of soap`], [`"I forgot to bring in the wash."`, `something white and wet`], `Grandma had hung the sheet out to dry.`],
         [M, `What is this story mostly about?`, `Something scary that is not scary at all`, [`A real ghost`, `A girl who sells sheets and beds at a store`, `A garden full of flowers`], [`"A ghost!" he yelled.`, `It was his own bed sheet!`], `The ghost was only a sheet.`],
-        [C, `Zippy says ghosts are not real, but she hides. Why is that funny?`, `She is scared, too.`, [`She is asleep.`, `She likes beds.`, `She did not see it.`], [`But she hid, too.`], `She says one thing and does the other!`],
+        [C, `Why did Zippy hide?`, `She was scared, too.`, [`She was playing a game.`, `She was very sleepy.`, `She was cold and wet.`], [`But she hid, too.`], `She said ghosts are not real, but she was not so sure!`],
       ] },
   ],
 ];
@@ -273,7 +273,7 @@ const HARD = [
         [I, `How did Bubbles know who took the cake?`, `Gus sounded just like Dizzy.`, [`Dizzy had crumbs on his shirt.`, `The other brothers pointed at him.`, `She found the plate in his room.`], [`Gus had said it all in Dizzy's squeaky voice.`], `A parrot copies the voice it hears.`],
         [V, `What does "vanished" mean?`, `Disappeared`, [`Melted`, `Fallen over`, `Grown bigger`], [`her birthday cake had vanished`, `Only crumbs were left.`], `The cake was gone.`],
         [M, `What is this story mostly about?`, `How a parrot helps catch a cake thief`, [`How to teach a parrot some new words`, `Why three brothers never get along`, `What to serve at a birthday party`], [`repeated everything he heard`, `Don't tell Bubbles!`], `Gus heard the thief and repeated it all.`],
-        [C, `Why does the author first say Gus is "dreadful at keeping secrets"?`, `It is a clue to what comes later.`, [`It shows that Gus is a mean bird.`, `It explains how parrots fly.`, `It tells us that Bubbles dislikes him.`], [`dreadful at keeping secrets`], `Later, Gus tells the secret and solves the puzzle.`],
+        [C, `Why did Bubbles bring Gus into the room?`, `He might repeat what the thief said.`, [`He was hungry for a piece of birthday cake.`, `He could sniff out the crumbs.`, `He wanted to sing for her birthday.`], [`dreadful at keeping secrets`], `Gus repeats everything he hears, so he was the best helper.`],
       ] },
     { title: 'The Shortcut', text: [
       `"The path goes all the way around the hill," said Fizzy. "I know a shortcut."`,
@@ -282,7 +282,7 @@ const HARD = [
       `The shortcut had a swamp in it. It had a bush full of thorns. It had a goose with a very bad temper. Fizzy lost a boot. Boomer lost his sandwich to the goose.`,
       `The stars were out when they crawled through the last hedge. There was the camp, and there was Lulu, warm and dry by the fire.`,
       `"I took the path," said Lulu. "I have been here since lunch."`,
-      `Fizzy poured the mud out of her one boot. "Tomorrow," she said, "I know a faster way back."`,
+      `Fizzy poured the mud out of his one boot. "Tomorrow," he said, "I know a faster way back."`,
       `Boomer was already looking for the path.`],
       qs: [
         [F, `Who got Boomer's sandwich?`, `A goose`, [`Lulu`, `Fizzy`, `A frog`], [`Boomer lost his sandwich to the goose.`], `It was a goose with a bad temper.`],
@@ -352,7 +352,7 @@ const HARD = [
         [I, `Where did the striped scarf come from?`, `The badger knitted it.`, [`Lulu bought it at a store.`, `The fox left it on the bus.`, `Her mom made it for her.`], [`A badger was knitting.`, `The badger put something soft into her hands.`], `The badger was knitting, and the scarf has gray hairs on it.`],
         [V, `What does "trembling" mean?`, `Shaking`, [`Waving`, `Growing`, `Clapping`], [`Her hand was trembling.`], `Lulu was nervous, so her hand shook.`],
         [M, `What is this story mostly about?`, `A girl who finds out who rides at night`, [`A fox who wants to go to school`, `A bus that breaks down on a dark, rainy night`, `A badger who cannot find his scarf`], [`After that, it is ours.`, `missed her stop`], `At night, the bus belongs to the animals.`],
-        [C, `Why does the author end with the scarf?`, `To show it was not a dream`, [`To show it was a cold day`, `To show Lulu is messy`, `To show how to knit`], [`Lulu decided it had been a dream.`, `it was covered in gray hairs`], `A dream cannot leave a real scarf behind!`],
+        [C, `What does the scarf prove?`, `The night bus was real.`, [`It was a very cold day.`, `Lulu is good at knitting.`, `The fox was only a dream.`], [`Lulu decided it had been a dream.`, `it was covered in gray hairs`], `A dream cannot leave a real scarf behind!`],
       ] },
   ],
   [

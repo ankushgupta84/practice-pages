@@ -13,14 +13,14 @@ main{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%;max-wi
 .card{background:#fffffff2;border:6px solid var(--a);border-radius:34px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 a{color:inherit;text-decoration:none}a:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
 .main{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;border-radius:20px}
-.main svg{width:min(100%,220px);height:clamp(130px,26vh,230px);overflow:visible}
+.main svg{width:min(100%,220px);height:clamp(130px,23vh,230px);overflow:visible}
 .main:active svg{transform:scale(1.12) rotate(-6deg)}.main svg{transition:transform .2s}
 h2{margin:0;font-size:30px;line-height:1.15;color:var(--accent)}
 .go{background:var(--accent);color:#fff;border-radius:999px;padding:12px 28px;font-size:24px}
 .where{min-height:1.3em;font-size:19px}
-.pages{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.pages a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#e9eef1;font-size:20px}
-.pages .half{background:var(--b)}.pages .done{background:#26744f;color:#fff}.pages .now{box-shadow:0 0 0 4px var(--accent)}
+.pages{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.pages a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#e9eef1;font-size:20px}
+.pages .half{background:var(--b)}.pages .done{background:#26744f;color:#fff}.pages .done.half{outline:4px solid var(--b);outline-offset:-4px}.pages .now{box-shadow:0 0 0 4px var(--accent)}
 .tongue{display:none}.body{animation:bob 1.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}@keyframes bob{50%{transform:scale(1.03,.96)}}
 @media(orientation:portrait){main{grid-template-columns:1fr;max-width:760px}.main{display:grid;grid-template-columns:200px 1fr;justify-items:center;gap:6px 18px}.main svg{grid-row:1/4;height:145px}.card{padding:12px}}
 </style>
@@ -45,7 +45,7 @@ function render() {
     const [who, palette] = LOOKS[kind], [accent, a, b] = PALETTES[palette], now = currentPage(kind), [button, detail] = where(kind, now);
     return `<section class="card" style="--accent:${accent};--a:${a};--b:${b}">
       <a class="main" href="${kind}-${now ?? pages[0]}.html"><svg viewBox="0 0 270 295" aria-hidden="true"><g class="body">${HEROES[who].art}</g></svg><h2>${title}</h2><span class="go">${button}</span><span class="where">${detail}</span></a>
-      <div class="pages">${pages.map(n => { const id = `${kind}-${n}`, half = halfway(id), done = isDone(id); return `<a href="${id}.html" class="${half ? 'half' : done ? 'done' : ''} ${n === now ? 'now' : ''}" aria-label="${title} page ${n}${half ? ', started' : done ? ', done' : ''}">${done && !half ? '★' : n}</a>`; }).join('')}</div></section>`;
+      <div class="pages">${pages.map(n => { const id = `${kind}-${n}`, half = halfway(id), done = isDone(id); return `<a href="${id}.html" class="${done ? 'done' : ''} ${half ? 'half' : ''} ${n === now ? 'now' : ''}" aria-label="${title} page ${n}${done ? ', done' : ''}${half ? ', started' : ''}">${done ? '★' : n}</a>`; }).join('')}</div></section>`;
   }).join('');
 }
 render();
